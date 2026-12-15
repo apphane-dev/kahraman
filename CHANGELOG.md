@@ -1,5 +1,34 @@
 # kahraman
 
+## 0.5.0
+
+### Minor Changes
+
+- 68e8003: `I.click`, `I.fill`, `I.clear`, and the trigger of `I.selectOption` wait for their locator to match, up to Testing Library's `asyncUtilTimeout`, so an action right after an overlay opens or closes finds a target the overlay hid for a moment. Only a missing element is retried: an ambiguous or invalid locator fails at once, and the action runs once. `createActor({ actionTimeout })` sets the wait for one actor; `0` disables it. Actions use immediate role/text lookups for explicit waiting locators and their scopes, keeping the action deadline in control. Polling stops at that deadline, after one last lookup in case a long task delayed the poll. `I.see` and `I.dontSee` add no wait themselves; an explicitly waiting locator can still wait before `I.see` asserts.
+- 89c172d: **Breaking:** locators search the story document's body by default, so they find dialogs, menus, popovers, and toasts a UI kit portals out of `canvasElement`. `.within('global')` is removed. Stories that share a document, as on a docs page, share that scope.
+  
+  To migrate `.within('global')`, omit it only when no actor scope is active. Inside `I.within(...)`, omitting it keeps the locator in that scope; use `.within(context.canvasElement.ownerDocument.body)` to escape to the document body and find portalled content. `.within(context.canvasElement)` deliberately limits the query to the canvas and excludes content portalled outside it.
+  
+  Actors exclude `script, style, .sb-wrapper, .sb-wrapper *` from text queries by default, since Storybook's placeholder text ("No Preview", an args table) would otherwise match. `createActor({ textIgnore })` replaces the selector for that actor, including when user content uses `.sb-wrapper`; `false` disables filtering. A query's `.options({ ignore })` overrides the actor setting. Role queries are unchanged.
+- ebf938a: Add `I.seeFocused(locator)`, `I.focus(locator)`, and `I.tab({ shift })`. `seeFocused` waits until the target has focus. `focus` waits for its target like `click` and fails if the element cannot take focus. `tab` calls the context's `userEvent.tab`.
+- fefe357: `I.selectOption` on a native `<select>` picks the option through user-event's `selectOptions`, so the value changes and `change` fires. A hand-built `StoryContext` must now provide `userEvent.selectOptions`; Storybook's context already does.
+  
+  Native option lookup also waits within `optionTimeout`. Trigger resolution and the native/custom branch choice happen after `clickDelay`, so a replacement during that delay is not missed.
+- fefe357: Add an `optionTimeout` actor option: how long `selectOption` waits for the option after opening the trigger. Unset, it follows Testing Library's `asyncUtilTimeout`.
+- 68e8003: `I.click` and `I.selectOption` handle a target with `pointer-events: none`. When the target turned it off itself and the browser hits its parent at the target's center, as with Vuetify's select input, they click the parent; a covering control is never clicked instead. Otherwise the action waits within `actionTimeout`, as during an overlay's open transition, then user-event reports why it cannot click.
+
+### Patch Changes
+
+- 68e8003: `I.selectOption` looks up the option in every element the trigger's `aria-controls` names, and needs it to be unique there, so another open listbox with an option of the same name no longer makes the lookup ambiguous. Each try looks up the trigger and its popup again, since opening may replace the trigger's node, and a named popup that has not mounted yet is waited for. A trigger without `aria-controls` still needs the option to be unique in the document. `optionTimeout` covers both finding the option and waiting until it takes clicks.
+- fefe357: `selectOption` waits for the option to appear after opening the trigger, up to Testing Library's `asyncUtilTimeout` (1 s by default), so it works with listboxes that fill late: lazy mounting, open transitions, or options loaded on open. Based on #10.
+- 92180ca: `I.fill` and `I.clear` accept a `<textarea>` as well as an `<input>`.
+  
+  `I.fill` treats braces and brackets as literal text instead of keyboard commands.
+  For textareas, CRLF and CR line endings are normalized to LF and each line break
+  is typed as Enter, so the application's Enter handlers can handle or prevent it.
+  
+  An empty `I.fill(field, '')` clears either kind of field and keeps fill's blur behavior.
+
 ## 0.4.1
 
 ### Patch Changes
