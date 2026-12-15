@@ -251,7 +251,17 @@ Use `clear` to empty either field without pressing Tab.
 it calls `userEvent.selectOptions`. Supply this method in custom test contexts.
 For a custom listbox it clicks the trigger and waits for the option. Both
 paths use Testing Library's timeout by default. Set `createActor({ optionTimeout: 3000 })`
-to wait up to three seconds for options.
+to wait up to three seconds for options. If the trigger has `aria-controls`,
+the actor searches the named popup. Otherwise the option must be unique in the document.
+
+`click`, `fill`, `clear` and `selectOption` wait for a missing target. Only
+the lookup repeats. An ambiguous match fails immediately. Set `actionTimeout`
+in milliseconds to override Testing Library's timeout or use `0` for one lookup.
+This limit also applies to role and text locators with `.wait()` inside actions.
+
+If a target has `pointer-events: none`, the actor checks which element receives
+a click at its visible center. It can click the immediate parent when the
+browser hits that parent. Otherwise it waits for the target to accept clicks.
 
 ```ts
 // Assertions
