@@ -30,6 +30,10 @@ export const formatStepArgument = (name: string, argument: unknown, index: numbe
 		const { __label } = argument as { __label?: unknown }
 		return typeof __label === 'string' ? __label : 'fn()'
 	}
+	// Other objects stay opaque: an extension's argument may carry a secret.
+	if (name === 'tab' && typeof argument === 'object' && argument !== null) {
+		return `{ shift: ${String((argument as { shift?: unknown }).shift === true)} }`
+	}
 	return String(argument)
 }
 

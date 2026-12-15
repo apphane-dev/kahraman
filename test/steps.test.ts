@@ -30,6 +30,13 @@ describe('formatStepArgument', () => {
 
 	test('stringifies other values', () => {
 		expect(formatStepArgument('press', 42, 0)).toBe('42')
+		expect(formatStepArgument('tab', undefined, 0)).toBe('undefined')
+		expect(formatStepArgument('seeAttribute', undefined, 2)).toBe('undefined')
+	})
+
+	test('names the tab direction but hides other objects', () => {
+		expect(formatStepArgument('tab', { shift: true }, 0)).toBe('{ shift: true }')
+		expect(formatStepArgument('login', { password: 'hunter2' }, 0)).toBe('[object Object]')
 	})
 })
 

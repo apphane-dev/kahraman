@@ -247,6 +247,38 @@ test('finds portals by default and respects explicit scopes', async () => {
 	}
 })
 
+test('seeFocused waits for focus to arrive', async () => {
+	const I = mount('<button>Open</button><button>Save</button>')
+	setTimeout(() => canvasElement.querySelectorAll('button')[1]!.focus(), 25)
+	await I.seeFocused(role('button', 'Save'))
+})
+
+test('seeFocused fails while another element has focus', async () => {
+	const I = mount('<button>Open</button><button>Save</button>')
+	canvasElement.querySelector('button')!.focus()
+	await expect(I.seeFocused(role('button', 'Save'))).rejects.toThrow(/toHaveFocus/)
+})
+
+test('focus moves focus to the target', async () => {
+	const I = mount('<button>Open</button><button>Save</button>')
+	await I.focus(role('button', 'Save'))
+	expect(document.activeElement).toBe(canvasElement.querySelectorAll('button')[1])
+})
+
+test('focus fails on an element that cannot take focus', async () => {
+	const I = mount('<div role="note">Saved</div>')
+	await expect(I.focus(role('note'))).rejects.toThrow(/toHaveFocus/)
+})
+
+test('tab moves focus forward and back', async () => {
+	const I = mount('<button>Open</button><button>Save</button>')
+	await I.focus(role('button', 'Open'))
+	await I.tab()
+	await I.seeFocused(role('button', 'Save'))
+	await I.tab({ shift: true })
+	await I.seeFocused(role('button', 'Open'))
+})
+
 test('looks once more when a long task outlasts the action wait', async () => {
 	const I = mount('<p>Loading</p>', { actionTimeout: 100 })
 	const clicked = vi.fn()
