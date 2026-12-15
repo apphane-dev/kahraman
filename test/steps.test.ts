@@ -30,6 +30,7 @@ describe('formatStepArgument', () => {
 
 	test('stringifies other values', () => {
 		expect(formatStepArgument('press', 42, 0)).toBe('42')
+		expect(formatStepArgument('tab', { shift: true }, 0)).toBe('{"shift":true}')
 	})
 })
 

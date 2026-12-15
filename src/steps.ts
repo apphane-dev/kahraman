@@ -30,6 +30,9 @@ export const formatStepArgument = (name: string, argument: unknown, index: numbe
 		const { __label } = argument as { __label?: unknown }
 		return typeof __label === 'string' ? __label : 'fn()'
 	}
+	if (argument !== null && Object.getPrototypeOf(argument) === Object.prototype) {
+		return JSON.stringify(argument)
+	}
 	return String(argument)
 }
 
