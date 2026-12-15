@@ -38,6 +38,18 @@ test.each(['focus', 'click'])('loads native options on %s', async (event) => {
 	expect(field.value).toBe('pt')
 })
 
+test('selects an option that focus replaces', async () => {
+	const I = mount(
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>',
+	)
+	const field = canvasElement.querySelector('select')!
+	field.addEventListener('focus', () => {
+		field.innerHTML = '<option>Choose</option><option value="pt">Portugal</option>'
+	})
+	await I.selectOption(country, 'Portugal')
+	expect(field.value).toBe('pt')
+})
+
 test('loads options into a replacement select', async () => {
 	const I = mount('<select aria-label="Country"></select>')
 	setTimeout(() => {
