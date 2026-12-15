@@ -209,6 +209,18 @@ test('only selects inside the controlled popup', async () => {
 	expect(clicked).toHaveBeenCalledTimes(1)
 })
 
+test('searches every popup that aria-controls names', async () => {
+	const I =
+		mount(`<button role="combobox" aria-label="Country" aria-controls="help choices"></button>
+		<button role="option">Portugal</button>
+		<div id="help" role="status">Pick a country</div>
+		<div id="choices" role="listbox"><button role="option">Portugal</button></div>`)
+	const clicked = vi.fn()
+	canvasElement.querySelector<HTMLElement>('#choices')!.onclick = clicked
+	await I.selectOption(country, 'Portugal')
+	expect(clicked).toHaveBeenCalledTimes(1)
+})
+
 test('clicks the parent when the browser hit test reaches it', async () => {
 	const I = mount('<label><span style="pointer-events:none" role="button">Open</span></label>')
 	const clicked = vi.fn()
