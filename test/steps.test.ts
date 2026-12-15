@@ -31,6 +31,9 @@ describe('formatStepArgument', () => {
 	test('stringifies other values', () => {
 		expect(formatStepArgument('press', 42, 0)).toBe('42')
 		expect(formatStepArgument('tab', { shift: true }, 0)).toBe('{"shift":true}')
+		const circular: Record<string, unknown> = {}
+		circular.self = circular
+		expect(formatStepArgument('custom', circular, 0)).toBe('[object Object]')
 	})
 })
 

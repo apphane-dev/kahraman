@@ -31,7 +31,11 @@ export const formatStepArgument = (name: string, argument: unknown, index: numbe
 		return typeof __label === 'string' ? __label : 'fn()'
 	}
 	if (argument !== null && Object.getPrototypeOf(argument) === Object.prototype) {
-		return JSON.stringify(argument)
+		try {
+			return JSON.stringify(argument)
+		} catch {
+			// Circular or BigInt values cannot be stringified; a label must never throw.
+		}
 	}
 	return String(argument)
 }
