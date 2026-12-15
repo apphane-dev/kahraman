@@ -197,17 +197,26 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		return canvasOf(ctx().canvasElement.ownerDocument.body)
 	}
 
-	function popupCanvas(trigger: HTMLElement) {
+	// aria-controls may name several elements and gives none priority, so
+	// search every mounted one and require a single match.
+	function popupOption(trigger: HTMLElement, name: string | RegExp) {
 		const controls = trigger.getAttribute('aria-controls')?.trim()
 		if (!controls) {
-			return rootCanvas()
+			return rootCanvas().getByRole('option', { name })
 		}
-		const popup = controls
+		const popups = controls
 			.split(/\s+/)
 			.map((id) => rootOf(trigger).getElementById(id))
-			.find((el) => el !== null)
-		invariant(popup, `Controlled popup "${controls}" has not mounted`)
-		return canvasOf(popup)
+			.filter((el) => el !== null)
+		invariant(popups.length > 0, `Controlled popup "${controls}" has not mounted`)
+		const options = new Set(
+			popups.flatMap((popup) => canvasOf(popup).queryAllByRole('option', { name })),
+		)
+		invariant(
+			options.size === 1,
+			`Expected one option named ${String(name)} in "${controls}", found ${options.size}`,
+		)
+		return [...options][0]!
 	}
 
 	function activeCanvas() {
@@ -583,7 +592,7 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 										throw error
 									}
 								}
-								return popupCanvas(trigger).getByRole('option', { name: value })
+								return popupOption(trigger, value)
 							},
 							{ timeout: Math.max(0, optionDeadline - Date.now()) },
 						),
