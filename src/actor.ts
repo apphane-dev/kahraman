@@ -4,6 +4,7 @@ import type { StoryContext, UserEvent } from './context'
 import { expect, getConfig, waitFor, within as withinElement } from 'storybook/test'
 
 import { invariant } from './invariant'
+import { withShadowRoots } from './shadow'
 import { createErrorAugmenter, stepLabel, type Step } from './steps'
 
 type MaybePromise<T> = T | Promise<T>
@@ -65,9 +66,26 @@ const visibleCenter = (el: HTMLElement) => {
 	return right > left && bottom > top ? { x: (left + right) / 2, y: (top + bottom) / 2 } : null
 }
 
-// A limited fallback for self-disabled inputs such as VSelect: redirect only
-// when the immediate parent really receives a hit at the target's center.
-// Never turn a covering sibling/overlay into a successful parent click.
+// The document, or the shadow root an element sits in: hit tests and id
+// references resolve within it.
+const rootOf = (el: Element) => el.getRootNode() as Document | ShadowRoot
+
+const controls =
+	'a[href], button, input, select, textarea, [tabindex], [role]:not([role="presentation"]):not([role="none"])'
+
+// A user's click on a self-disabled input lands on what the browser hits at its
+// center: the parent, as with VSelect, or a decorative part inside the parent,
+// like a switch thumb, whose click bubbles to it. A control in between is
+// never clicked instead.
+const passThrough = (hit: Element | null, parent: HTMLElement) => {
+	if (hit === parent) {
+		return parent
+	}
+	const control = hit?.closest(controls)
+	const intervening = control && control !== parent && parent.contains(control)
+	return hit && parent.contains(hit) && !intervening ? hit : null
+}
+
 const pointerTarget = (el: HTMLElement) => {
 	if (!blocksPointer(el)) {
 		return el
@@ -77,7 +95,7 @@ const pointerTarget = (el: HTMLElement) => {
 		return null
 	}
 	const point = visibleCenter(el)
-	return point && el.ownerDocument.elementFromPoint(point.x, point.y) === parent ? parent : null
+	return point ? passThrough(rootOf(el).elementFromPoint(point.x, point.y), parent) : null
 }
 
 const assertValidMaxTries = (maxTries: number) => {
@@ -169,9 +187,14 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 	const scopeStack: HTMLElement[] = []
 	const softErrors: Error[] = []
 
+	function canvasOf(element: HTMLElement) {
+		const canvas = withinElement(element)
+		return actorOptions.shadowDom === 'open' ? withShadowRoots(canvas, element) : canvas
+	}
+
 	// The story document's body, so overlays portalled out of the canvas are found.
 	function rootCanvas() {
-		return withinElement(ctx().canvasElement.ownerDocument.body)
+		return canvasOf(ctx().canvasElement.ownerDocument.body)
 	}
 
 	// aria-controls may name several elements and gives none priority, so
@@ -183,11 +206,11 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		}
 		const popups = controls
 			.split(/\s+/)
-			.map((id) => trigger.ownerDocument.getElementById(id))
+			.map((id) => rootOf(trigger).getElementById(id))
 			.filter((el) => el !== null)
 		invariant(popups.length > 0, `Controlled popup "${controls}" has not mounted`)
 		const options = new Set(
-			popups.flatMap((popup) => withinElement(popup).queryAllByRole('option', { name })),
+			popups.flatMap((popup) => canvasOf(popup).queryAllByRole('option', { name })),
 		)
 		const [option] = options
 		if (option && options.size === 1) {
@@ -202,7 +225,7 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 
 	function activeCanvas() {
 		const scope = scopeStack.at(-1)
-		return scope ? withinElement(scope) : rootCanvas()
+		return scope ? canvasOf(scope) : rootCanvas()
 	}
 
 	async function resolveScopeLocator(
@@ -237,9 +260,9 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 			return activeCanvas()
 		}
 		if (explicitScope instanceof HTMLElement) {
-			return withinElement(explicitScope)
+			return canvasOf(explicitScope)
 		}
-		return withinElement(await resolveScopeLocator(explicitScope, resolvingScopes, mode))
+		return canvasOf(await resolveScopeLocator(explicitScope, resolvingScopes, mode))
 	}
 
 	async function resolveLocator(
@@ -313,7 +336,7 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 	const reachable = async (
 		resolve: () => Promise<HTMLElement>,
 		deadline: number,
-	): Promise<HTMLElement> => {
+	): Promise<Element> => {
 		const el = await resolve()
 		const target = pointerTarget(el)
 		if (target || Date.now() >= deadline) {
@@ -333,7 +356,7 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		return resolve()
 	}
 
-	const clickElement = async (resolve: () => Promise<HTMLElement>) => {
+	const clickElement = async (resolve: () => Promise<Element>) => {
 		await ctx().userEvent.click(await afterClickDelay(resolve))
 	}
 
@@ -583,6 +606,15 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		},
 		clear: async (locator: DefiniteLocator) => {
 			await editInput(locator, '', async (el, userEvent) => {
+				// user-event's clear checks document.activeElement, which is the host
+				// of an input inside a shadow root.
+				if (el.getRootNode() instanceof ShadowRoot) {
+					await userEvent.type(el, '{Backspace}', {
+						initialSelectionStart: 0,
+						initialSelectionEnd: el.value.length,
+					})
+					return
+				}
 				await userEvent.clear(el)
 			})
 		},
@@ -712,6 +744,11 @@ export interface ActorOptions {
 	 * once. 0 disables the wait. Defaults to Testing Library's asyncUtilTimeout.
 	 */
 	actionTimeout?: number
+	/**
+	 * Experimental. 'open' makes role and text queries also search open shadow
+	 * roots, for web component kits. Off by default; see ticket 17.
+	 */
+	shadowDom?: 'open'
 	/**
 	 * Milliseconds to wait before each click. Useful for making interactions
 	 * observable when stories are played manually. Defaults to no delay.
