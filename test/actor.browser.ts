@@ -61,3 +61,22 @@ test('reports a missing native option without selecting another value', async ()
 	await expect(I.selectOption(country, 'Spain')).rejects.toThrow('Unable to find')
 	expect(await I.grabValueFrom(country)).toBe('Choose')
 })
+
+test('fills literal multiline text, tabs out and clears a textarea', async () => {
+	const I = mount('<textarea aria-label="Notes">replace me</textarea><button>Next</button>')
+	const notes = role('textbox', 'Notes')
+	await I.fill(notes, '{Tab}[x]\r\nnext')
+	expect(await I.grabValueFrom(notes)).toBe('{Tab}[x]\nnext')
+	expect(document.activeElement).toBe(await I.see(role('button', 'Next')))
+	await I.clear(notes)
+	expect(await I.grabValueFrom(notes)).toBe('')
+})
+
+test('fills an input with literal keys and clears it on empty text', async () => {
+	const I = mount('<input aria-label="Name" value="replace me">')
+	const name = role('textbox', 'Name')
+	await I.fill(name, '{Enter}[Ada]')
+	expect(await I.grabValueFrom(name)).toBe('{Enter}[Ada]')
+	await I.fill(name, '')
+	expect(await I.grabValueFrom(name)).toBe('')
+})
