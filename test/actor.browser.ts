@@ -277,4 +277,19 @@ test('tab moves focus forward and back', async () => {
 	await I.seeFocused(role('button', 'Save'))
 	await I.tab({ shift: true })
 	await I.seeFocused(role('button', 'Open'))
+
+test('looks once more when a long task outlasts the action wait', async () => {
+	const I = mount('<p>Loading</p>', { actionTimeout: 100 })
+	const clicked = vi.fn()
+	setTimeout(() => {
+		const button = document.createElement('button')
+		button.textContent = 'Add'
+		button.onclick = clicked
+		canvasElement.append(button)
+		// Block the main thread past the deadline, as a heavy render does.
+		const end = Date.now() + 300
+		while (Date.now() < end) {}
+	}, 20)
+	await I.click(role('button', 'Add'))
+	expect(clicked).toHaveBeenCalledTimes(1)
 })
