@@ -30,6 +30,14 @@ test('picks the accessible name in the right select and fires change once', asyn
 	expect(await I.grabValueFrom(role('combobox', 'Origin'))).toBe('Choose')
 })
 
+test.each(['focus', 'click'])('loads native options on %s', async (event) => {
+	const I = mount('<select aria-label="Country"><option>Choose</option></select>')
+	const field = canvasElement.querySelector('select')!
+	field.addEventListener(event, () => field.add(new Option('Portugal', 'pt')), { once: true })
+	await I.selectOption(country, 'Portugal')
+	expect(field.value).toBe('pt')
+})
+
 test('loads options into a replacement select', async () => {
 	const I = mount('<select aria-label="Country"></select>')
 	setTimeout(() => {
