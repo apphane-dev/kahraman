@@ -451,6 +451,11 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 			// The browser draws a native select's options outside the page, so pick
 			// one the way its picker does. selectOptions clicks the select itself.
 			if (trigger instanceof HTMLSelectElement) {
+				// Some fields load choices on focus or click. selectOptions handles
+				// the interaction itself when the choice is already present.
+				if (!withinElement(trigger).queryByRole('option', { name: value })) {
+					await ctx().userEvent.click(trigger)
+				}
 				let nativeTrigger = trigger
 				const option = await waitForTarget(
 					async () => {
