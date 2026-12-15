@@ -1,0 +1,169 @@
+import { userEvent } from 'storybook/test'
+import { afterEach, expect, test, vi } from 'vitest'
+import { createActor, role, type ActorOptions } from '../src/index'
+
+const canvasElement = document.createElement('div')
+const mount = (
+	html: string,
+	options: ActorOptions = {},
+	setup: Parameters<typeof userEvent.setup>[0] = {},
+) => {
+	canvasElement.innerHTML = html
+	document.body.append(canvasElement)
+	const I = createActor(options)
+	I.init({ canvasElement, userEvent: userEvent.setup(setup) })
+	return I
+}
+
+afterEach(() => {
+	canvasElement.onchange = null
+	canvasElement.remove()
+})
+
+const country = role('combobox', 'Country')
+const select =
+	'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>'
+
+test('picks the accessible name in the right select and fires change once', async () => {
+	const I = mount(select + select.replace('Country', 'Origin'))
+	const changed = vi.fn()
+	canvasElement.onchange = changed
+	await I.selectOption(country, /^Portugal$/)
+	expect(changed).toHaveBeenCalledTimes(1)
+	expect(await I.grabValueFrom(country)).toBe('pt')
+	expect(await I.grabValueFrom(role('combobox', 'Origin'))).toBe('Choose')
+})
+
+test.each(['focus', 'click'])('loads native options on %s', async (event) => {
+	const I = mount('<select aria-label="Country"><option>Choose</option></select>')
+	const field = canvasElement.querySelector('select')!
+	field.addEventListener(event, () => field.add(new Option('Portugal', 'pt')), { once: true })
+	await I.selectOption(country, 'Portugal')
+	expect(field.value).toBe('pt')
+})
+
+test('selects an option that focus replaces', async () => {
+	const I = mount(
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>',
+	)
+	const field = canvasElement.querySelector('select')!
+	field.addEventListener('focus', () => {
+		field.innerHTML = '<option>Choose</option><option value="pt">Portugal</option>'
+	})
+	await I.selectOption(country, 'Portugal')
+	expect(field.value).toBe('pt')
+})
+
+test('selects in the select that focus replaces', async () => {
+	const html =
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>'
+	const I = mount(html)
+	canvasElement.querySelector('select')!.addEventListener(
+		'focus',
+		(event) => {
+			;(event.target as Element).outerHTML = html
+		},
+		{ once: true },
+	)
+	await I.selectOption(country, 'Portugal')
+	expect(canvasElement.querySelector('select')!.value).toBe('pt')
+})
+
+test('accepts a change handler that rebuilds the selected option', async () => {
+	const I = mount(
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>',
+	)
+	const field = canvasElement.querySelector('select')!
+	let changes = 0
+	field.addEventListener('change', () => {
+		changes++
+		const value = field.value
+		field.innerHTML = '<option>Choose</option><option value="pt">Portugal</option>'
+		field.value = value
+	})
+	await I.selectOption(country, 'Portugal')
+	expect(field.value).toBe('pt')
+	expect(changes).toBe(1)
+})
+
+test('waits for a change handler that commits the option later', async () => {
+	const I = mount(
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>',
+	)
+	const field = canvasElement.querySelector('select')!
+	let changes = 0
+	let commit: ReturnType<typeof setTimeout> | undefined
+	field.addEventListener('change', () => {
+		changes++
+		const value = field.value
+		field.value = 'Choose'
+		clearTimeout(commit)
+		commit = setTimeout(() => {
+			field.value = value
+		}, 100)
+	})
+	await I.selectOption(country, 'Portugal')
+	expect(field.value).toBe('pt')
+	expect(changes).toBe(1)
+})
+
+test('finishes a slow selection that outlasts optionTimeout', async () => {
+	const I = mount(
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>',
+		{ optionTimeout: 250 },
+		{ delay: 200 },
+	)
+	const field = canvasElement.querySelector('select')!
+	let changes = 0
+	field.addEventListener('change', () => changes++)
+	await I.selectOption(country, 'Portugal')
+	expect(field.value).toBe('pt')
+	expect(changes).toBe(1)
+})
+
+test('retries a replaced select after a slow selection', async () => {
+	const html =
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>'
+	const I = mount(html, { optionTimeout: 250 }, { delay: 200 })
+	canvasElement.querySelector('select')!.addEventListener(
+		'focus',
+		(event) => {
+			;(event.target as Element).outerHTML = html
+		},
+		{ once: true },
+	)
+	await I.selectOption(country, 'Portugal')
+	expect(canvasElement.querySelector('select')!.value).toBe('pt')
+})
+
+test('loads options into a replacement select', async () => {
+	const I = mount('<select aria-label="Country"></select>')
+	setTimeout(() => {
+		canvasElement.innerHTML = select
+	}, 30)
+	await I.selectOption(country, 'Portugal')
+	expect(await I.grabValueFrom(country)).toBe('pt')
+})
+
+test('waits for a custom listbox after one click', async () => {
+	const I = mount('<button role="combobox" aria-label="Country">Country</button>')
+	const trigger = await I.see(country)
+	const choose = vi.fn()
+	trigger.onclick = () => {
+		setTimeout(() => {
+			const option = document.createElement('button')
+			option.role = 'option'
+			option.textContent = 'Portugal'
+			option.onclick = choose
+			canvasElement.append(option)
+		}, 30)
+	}
+	await I.selectOption(country, 'Portugal')
+	expect(choose).toHaveBeenCalledTimes(1)
+})
+
+test('reports a missing native option without selecting another value', async () => {
+	const I = mount(select, { optionTimeout: 25 })
+	await expect(I.selectOption(country, 'Spain')).rejects.toThrow('Unable to find')
+	expect(await I.grabValueFrom(country)).toBe('Choose')
+})

@@ -21,5 +21,13 @@
 		"noEmit": true,
 		"types": []
 	},
-	"include": ["src", "test", "examples", "tsdown.config.ts", "vite.config.ts", "jsrepo.config.ts"]
+	"include": [
+		"src",
+		"test",
+		"examples",
+		"tsdown.config.ts",
+		"vite.config.ts",
+		"vitest.browser.config.ts",
+		"jsrepo.config.ts"
+	]
 }
