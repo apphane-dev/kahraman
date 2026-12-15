@@ -1,7 +1,7 @@
 import type { AnyLocator, ArrayLocator, Canvas, DefiniteLocator, FluentLocator } from './loc'
 import type { StoryContext, UserEvent } from './context'
 
-import { expect, waitFor, within as withinElement } from 'storybook/test'
+import { expect, getConfig, waitFor, within as withinElement } from 'storybook/test'
 
 import { invariant } from './invariant'
 import { createErrorAugmenter, stepLabel, type Step } from './steps'
@@ -168,11 +168,15 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		}
 	}
 
-	const click = async (locator: DefiniteLocator) => {
+	const afterClickDelay = async (locator: DefiniteLocator) => {
 		if (actorOptions.clickDelay && actorOptions.clickDelay > 0) {
 			await sleep(actorOptions.clickDelay)
 		}
-		await ctx().userEvent.click(await elementFrom(locator))
+		return elementFrom(locator)
+	}
+
+	const click = async (locator: DefiniteLocator) => {
+		await ctx().userEvent.click(await afterClickDelay(locator))
 	}
 
 	const editInput = async (
@@ -304,9 +308,23 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 			await userEvent.tab()
 		},
 		selectOption: async (locator: DefiniteLocator, value: string | RegExp) => {
-			const global = withinElement(ctx().canvasElement.ownerDocument.body)
-			await click(locator)
-			await click(() => global.getByRole('option', { name: value }))
+			const trigger = await afterClickDelay(locator)
+			const timeout = actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout
+			if (trigger instanceof HTMLSelectElement) {
+				// Loading options can replace the whole select. Resolve both nodes together.
+				const { select, option } = await waitFor(
+					async () => {
+						const select = await elementFrom(locator)
+						invariant(select instanceof HTMLSelectElement, 'Expected a native select')
+						return { select, option: withinElement(select).getByRole('option', { name: value }) }
+					},
+					{ timeout },
+				)
+				await ctx().userEvent.selectOptions(select, option)
+				return
+			}
+			await ctx().userEvent.click(trigger)
+			await click(() => rootCanvas().findByRole('option', { name: value }, { timeout }))
 		},
 		clear: async (locator: DefiniteLocator) => {
 			await editInput(locator, '', async (el, userEvent) => {
@@ -422,6 +440,8 @@ function makeActor<M extends {}>(
 }
 
 export interface ActorOptions {
+	/** How long to wait for an option, in ms. Defaults to Testing Library's asyncUtilTimeout. */
+	optionTimeout?: number
 	/**
 	 * Milliseconds to wait before each click. Useful for making interactions
 	 * observable when stories are played manually. Defaults to no delay.

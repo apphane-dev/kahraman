@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -60,6 +59,12 @@ jobs:
 
       - name: Test (vitest)
         run: pnpm run test
+
+      - name: Test actor in Chromium
+        if: matrix.node-version == 24
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm run test:browser
 
       - name: Build (tsdown)
         run: pnpm run build

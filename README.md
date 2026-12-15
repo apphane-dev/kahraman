@@ -243,6 +243,12 @@ whole document body.
 
 ## Actor methods
 
+`selectOption` matches the accessible name of an option. On a native `<select>`
+it calls `userEvent.selectOptions`. Supply this method in custom test contexts.
+For a custom listbox it clicks the trigger and waits for the option. Both
+paths use Testing Library's timeout by default. Set `createActor({ optionTimeout: 3000 })`
+to wait up to three seconds for options.
+
 ```ts
 // Assertions
 await I.see(role('alert')) // present in the document
@@ -527,10 +533,7 @@ retargeting. It also checks CSF Next addon composition and diagnostics
 configuration against the real Storybook APIs, and CI runs it against
 Storybook 9, 10, and 11.
 
-The full actor behavior needs a real Storybook browser context, so consumers'
-stories exercise it. That boundary is intentional. The DOM-touching code in
-`actor.ts` and `preview.ts` runs in the browser, and the configuration tests
-neither render a story nor query the DOM.
+Run `pnpm exec playwright install chromium` and `pnpm run test:browser` to test actor interactions.
 
 ## Acknowledgements
 

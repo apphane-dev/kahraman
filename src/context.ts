@@ -28,6 +28,7 @@ export interface UserEvent {
 	clear(...args: Parameters<UserEventInstance['clear']>): Promise<unknown>
 	click(...args: Parameters<UserEventInstance['click']>): Promise<unknown>
 	keyboard(...args: Parameters<UserEventInstance['keyboard']>): Promise<unknown>
+	selectOptions(...args: Parameters<UserEventInstance['selectOptions']>): Promise<unknown>
 	tab(...args: Parameters<UserEventInstance['tab']>): Promise<unknown>
 	type(...args: Parameters<UserEventInstance['type']>): Promise<unknown>
 }
