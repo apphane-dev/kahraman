@@ -277,8 +277,18 @@ in milliseconds to override Testing Library's timeout or use `0` for one lookup.
 This limit also applies to role and text locators with `.wait()` inside actions.
 
 If a target has `pointer-events: none`, the actor checks which element receives
-a click at its visible center. It can click the immediate parent when the
-browser hits that parent. Otherwise it waits for the target to accept clicks.
+a click at its visible center. It can click the immediate parent or a decorative
+element inside that parent. It waits if another control covers the target.
+
+### Experimental Shadow DOM support
+
+Use `createActor({ shadowDom: 'open' })` to search open shadow roots and slotted
+elements by role or text. All roots share one match count. Role queries skip
+hidden hosts, unassigned children and inactive slot fallback content unless
+you set `hidden: true`. Text queries include hidden content. Closed shadow roots
+are inaccessible. See the [query rules](https://github.com/apphane-dev/kahraman/blob/main/docs/decisions/0005-opt-in-shadow-dom.md).
+
+### Examples
 
 ```ts
 // Assertions
