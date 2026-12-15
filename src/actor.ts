@@ -333,8 +333,8 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 				}
 				// Loading options can replace the whole select, and the click inside
 				// selectOptions can replace the select or the option it looked up.
-				// The deadline bounds only lookups, never a started interaction.
-				const deadline = Date.now() + timeout
+				// The deadline bounds only lookups and waits, never a started interaction.
+				let deadline = Date.now() + timeout
 				const findOption = async (): Promise<{
 					select: HTMLSelectElement
 					option: HTMLOptionElement
@@ -358,7 +358,9 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 				// unchanged pair may commit the value later, as a controlled field does.
 				const selectNative = async (): Promise<void> => {
 					const { select, option } = await findOption()
+					const started = Date.now()
 					await ctx().userEvent.selectOptions(select, option)
+					deadline += Date.now() - started
 					const replaced = async (): Promise<boolean> => {
 						const live = await findOption()
 						if (live.option.selected) {
@@ -373,6 +375,7 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 					}
 					if (await replaced()) {
 						invariant(Date.now() < deadline, 'Option was replaced while selecting')
+						await sleep(50)
 						return selectNative()
 					}
 				}
