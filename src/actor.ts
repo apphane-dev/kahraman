@@ -510,10 +510,10 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 				}
 				// Loading options can replace the whole select, and the click inside
 				// selectOptions can replace the select or the option it looked up.
-				// Retry until the live select shows the option as selected.
+				// The deadline bounds only lookups, never a started interaction.
 				const optionDeadline =
 					Date.now() + (actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout)
-				const liveOption = async () => {
+				const findOption = async () => {
 					const option = await waitForTarget(
 						async () => {
 							const select = await elementFrom(locator, undefined, 'action')
@@ -527,15 +527,27 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 					invariant(option instanceof HTMLOptionElement && select, 'Expected a native option')
 					return { select, option }
 				}
+				// Repeat the interaction only for a replaced select or option. An
+				// unchanged pair may commit the value later, as a controlled field does.
 				const selectNative = async (): Promise<void> => {
-					const { select, option } = await liveOption()
+					const { select, option } = await findOption()
 					await ctx().userEvent.selectOptions(select, option)
-					if ((await liveOption()).option.selected) {
-						return
+					const replaced = async (): Promise<boolean> => {
+						const live = await findOption()
+						if (live.option.selected) {
+							return false
+						}
+						if (live.select !== select || live.option !== option) {
+							return true
+						}
+						invariant(Date.now() < optionDeadline, 'Expected the option to stay selected')
+						await sleep(targetPollInterval)
+						return replaced()
 					}
-					invariant(Date.now() < optionDeadline, 'Option was replaced while selecting')
-					await sleep(targetPollInterval)
-					return selectNative()
+					if (await replaced()) {
+						invariant(Date.now() < optionDeadline, 'Option was replaced while selecting')
+						return selectNative()
+					}
 				}
 				await selectNative()
 				return
