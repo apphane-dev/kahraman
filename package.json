@@ -80,6 +80,8 @@
 		"prepack": "tsdown",
 		"release": "changeset publish",
 		"conformance:matrix": "node conformance/scenarios/scripts/matrix.ts",
+		"conformance:demo": "tsdown && node conformance/scenarios/scripts/demo.ts",
+		"conformance:demo:smoke": "node conformance/scenarios/scripts/demo-smoke.ts",
 		"test:conformance": "tsdown && pnpm --filter \"./conformance/kits/*\" run typecheck && pnpm --filter \"./conformance/kits/*\" exec vitest run"
 	},
 	"devDependencies": {
