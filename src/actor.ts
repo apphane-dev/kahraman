@@ -508,20 +508,37 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 				if (!withinElement(trigger).queryByRole('option', { name: value })) {
 					await ctx().userEvent.click(trigger)
 				}
-				let nativeTrigger = trigger
-				const option = await waitForTarget(
-					async () => {
-						const current = await elementFrom(locator, undefined, 'action')
-						invariant(current instanceof HTMLSelectElement, 'Expected a native select')
-						const match = withinElement(current).getByRole('option', { name: value })
-						nativeTrigger = current
-						return match
-					},
-					undefined,
-					Date.now() + (actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout),
-				)
-				// Evaluate both arguments only after finding their matching current pair.
-				await ctx().userEvent.selectOptions(nativeTrigger, option)
+				// Loading options can replace the whole select, and the click inside
+				// selectOptions can replace the option it already looked up. Resolve
+				// both nodes together and retry until the option stays selected.
+				const optionDeadline =
+					Date.now() + (actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout)
+				const initial = trigger
+				const selectNative = async (): Promise<void> => {
+					let select = initial
+					const option = await waitForTarget(
+						async () => {
+							const current = await elementFrom(locator, undefined, 'action')
+							invariant(current instanceof HTMLSelectElement, 'Expected a native select')
+							const match = withinElement(current).getByRole<HTMLOptionElement>('option', {
+								name: value,
+							})
+							select = current
+							return match
+						},
+						undefined,
+						optionDeadline,
+					)
+					invariant(option instanceof HTMLOptionElement, 'Expected a native option')
+					await ctx().userEvent.selectOptions(select, option)
+					if (select.contains(option) && option.selected) {
+						return
+					}
+					invariant(Date.now() < optionDeadline, 'Option was replaced while selecting')
+					await sleep(targetPollInterval)
+					return selectNative()
+				}
+				await selectNative()
 				return
 			}
 			await ctx().userEvent.click(
