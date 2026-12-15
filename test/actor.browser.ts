@@ -3,11 +3,15 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { createActor, role, type ActorOptions } from '../src/index'
 
 const canvasElement = document.createElement('div')
-const mount = (html: string, options: ActorOptions = {}) => {
+const mount = (
+	html: string,
+	options: ActorOptions = {},
+	setup: Parameters<typeof userEvent.setup>[0] = {},
+) => {
 	canvasElement.innerHTML = html
 	document.body.append(canvasElement)
 	const I = createActor(options)
-	I.init({ canvasElement, userEvent: userEvent.setup() })
+	I.init({ canvasElement, userEvent: userEvent.setup(setup) })
 	return I
 }
 
@@ -77,6 +81,41 @@ test('accepts a change handler that rebuilds the selected option', async () => {
 		field.innerHTML = '<option>Choose</option><option value="pt">Portugal</option>'
 		field.value = value
 	})
+	await I.selectOption(country, 'Portugal')
+	expect(field.value).toBe('pt')
+	expect(changes).toBe(1)
+})
+
+test('waits for a change handler that commits the option later', async () => {
+	const I = mount(
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>',
+	)
+	const field = canvasElement.querySelector('select')!
+	let changes = 0
+	let commit: ReturnType<typeof setTimeout> | undefined
+	field.addEventListener('change', () => {
+		changes++
+		const value = field.value
+		field.value = 'Choose'
+		clearTimeout(commit)
+		commit = setTimeout(() => {
+			field.value = value
+		}, 100)
+	})
+	await I.selectOption(country, 'Portugal')
+	expect(field.value).toBe('pt')
+	expect(changes).toBe(1)
+})
+
+test('finishes a slow selection that outlasts optionTimeout', async () => {
+	const I = mount(
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>',
+		{ optionTimeout: 250 },
+		{ delay: 200 },
+	)
+	const field = canvasElement.querySelector('select')!
+	let changes = 0
+	field.addEventListener('change', () => changes++)
 	await I.selectOption(country, 'Portugal')
 	expect(field.value).toBe('pt')
 	expect(changes).toBe(1)
