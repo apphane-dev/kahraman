@@ -269,7 +269,8 @@ it calls `userEvent.selectOptions`. Supply this method in custom test contexts.
 For a custom listbox it clicks the trigger and waits for the option. Both
 paths use Testing Library's timeout by default. Set `createActor({ optionTimeout: 3000 })`
 to wait up to three seconds for options. If the trigger has `aria-controls`,
-the actor searches the named popup. Otherwise the option must be unique in the document.
+the actor searches every element it names, and the option must be unique there.
+Otherwise the option must be unique in the document.
 
 `click`, `fill`, `clear` and `selectOption` wait for a missing target. Only
 the lookup repeats. An ambiguous match fails immediately. Set `actionTimeout`
