@@ -326,6 +326,11 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 			const trigger = await afterClickDelay(locator)
 			const timeout = actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout
 			if (trigger instanceof HTMLSelectElement) {
+				// Some fields load choices on focus or click. selectOptions handles
+				// the interaction itself when the choice is already present.
+				if (!withinElement(trigger).queryByRole('option', { name: value })) {
+					await ctx().userEvent.click(trigger)
+				}
 				// Loading options can replace the whole select. Resolve both nodes together.
 				const { select, option } = await waitFor(
 					async () => {
