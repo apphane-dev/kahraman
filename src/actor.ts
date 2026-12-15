@@ -293,10 +293,9 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 			if (!isMissingElementError(error) || remaining <= 0) {
 				throw error
 			}
+			// A long task can delay this timer past the deadline while the target
+			// renders, so always look once more after sleeping.
 			await sleep(Math.min(targetPollInterval, remaining))
-			if (Date.now() >= deadline) {
-				throw error
-			}
 			return waitForTarget(locator, message, deadline)
 		}
 	}
