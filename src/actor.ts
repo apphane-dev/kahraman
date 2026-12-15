@@ -48,6 +48,38 @@ const isMissingElementError = (error: unknown) =>
 	error.name === 'TestingLibraryElementError' &&
 	error.message.startsWith('Unable to find')
 
+// Testing Library's waitFor polls at the same interval.
+const targetPollInterval = 50
+
+const blocksPointer = (el: Element) => getComputedStyle(el).pointerEvents === 'none'
+
+// Hit-test only the visible part of the original target, never the center of
+// its potentially much larger parent. An off-screen target has no hit point.
+const visibleCenter = (el: HTMLElement) => {
+	const rect = el.getBoundingClientRect()
+	const viewport = el.ownerDocument.documentElement
+	const left = Math.max(0, rect.left)
+	const right = Math.min(viewport.clientWidth, rect.right)
+	const top = Math.max(0, rect.top)
+	const bottom = Math.min(viewport.clientHeight, rect.bottom)
+	return right > left && bottom > top ? { x: (left + right) / 2, y: (top + bottom) / 2 } : null
+}
+
+// A limited fallback for self-disabled inputs such as VSelect: redirect only
+// when the immediate parent really receives a hit at the target's center.
+// Never turn a covering sibling/overlay into a successful parent click.
+const pointerTarget = (el: HTMLElement) => {
+	if (!blocksPointer(el)) {
+		return el
+	}
+	const parent = el.parentElement
+	if (!parent || blocksPointer(parent)) {
+		return null
+	}
+	const point = visibleCenter(el)
+	return point && el.ownerDocument.elementFromPoint(point.x, point.y) === parent ? parent : null
+}
+
 const assertValidMaxTries = (maxTries: number) => {
 	invariant(
 		Number.isInteger(maxTries) && maxTries > 0,
@@ -82,33 +114,79 @@ const attemptRetry = async <T>(
 	}
 }
 
+// Actions own their polling budget; fluent role/text .wait() locators must not
+// start a second Testing Library wait inside an action or its locator scopes.
+const immediateQueries = (canvas: Canvas): Canvas => ({
+	...canvas,
+	findByRole: async <T extends HTMLElement = HTMLElement>(
+		...[value, options]: Parameters<Canvas['findByRole']>
+	) => canvas.getByRole<T>(value, options),
+	findByText: async <T extends HTMLElement = HTMLElement>(
+		...[value, options]: Parameters<Canvas['findByText']>
+	) => canvas.getByText<T>(value, options),
+	findAllByRole: async <T extends HTMLElement = HTMLElement>(
+		...[value, options]: Parameters<Canvas['findAllByRole']>
+	) => canvas.getAllByRole<T>(value, options),
+	findAllByText: async <T extends HTMLElement = HTMLElement>(
+		...[value, options]: Parameters<Canvas['findAllByText']>
+	) => canvas.getAllByText<T>(value, options),
+})
+
+type ResolutionMode = 'normal' | 'action'
+
 // Inspired by codecept.js — see https://codecept.io/blog/codeceptjs-4/ for the
 // actor API this mirrors (selectOption, hopeThat soft assertions, retryTo, etc.)
 function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOptions): BaseActor {
 	const scopeStack: HTMLElement[] = []
 	const softErrors: Error[] = []
 
+	// The story document's body, so overlays portalled out of the canvas are found.
 	function rootCanvas() {
 		return withinElement(ctx().canvasElement.ownerDocument.body)
 	}
 
-	function activeCanvas() {
-		if (scopeStack.length > 0) {
-			return withinElement(scopeStack.at(-1)!)
+	// aria-controls may name several elements and gives none priority, so
+	// search every mounted one and require a single match.
+	function popupOption(trigger: HTMLElement, name: string | RegExp) {
+		const controls = trigger.getAttribute('aria-controls')?.trim()
+		if (!controls) {
+			return rootCanvas().getByRole('option', { name })
 		}
-		return withinElement(ctx().canvasElement)
+		const popups = controls
+			.split(/\s+/)
+			.map((id) => trigger.ownerDocument.getElementById(id))
+			.filter((el) => el !== null)
+		invariant(popups.length > 0, `Controlled popup "${controls}" has not mounted`)
+		const options = new Set(
+			popups.flatMap((popup) => withinElement(popup).queryAllByRole('option', { name })),
+		)
+		const [option] = options
+		if (option && options.size === 1) {
+			return option
+		}
+		const found = option ? 'Found multiple elements' : 'Unable to find an accessible element'
+		throw getConfig().getElementError(
+			`${found} with the role "option" and name "${String(name)}" in "${controls}"`,
+			popups[0]!,
+		)
+	}
+
+	function activeCanvas() {
+		const scope = scopeStack.at(-1)
+		return withinElement(scope ?? ctx().canvasElement)
 	}
 
 	async function resolveScopeLocator(
 		scopeLocator: DefiniteLocator,
 		resolvingScopes: Set<DefiniteLocator>,
+		mode: ResolutionMode,
 	): Promise<HTMLElement> {
 		if (resolvingScopes.has(scopeLocator)) {
 			throw new Error('Circular locator scope detected in .within(...)')
 		}
 		resolvingScopes.add(scopeLocator)
 		try {
-			const result = await resolveLocator(scopeLocator, resolvingScopes)
+			const result = await resolveLocator(scopeLocator, resolvingScopes, mode)
 			invariant(
 				result instanceof HTMLElement,
 				'Expected .within(locator) to resolve to an HTMLElement',
@@ -122,6 +200,7 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 	async function canvasFor(
 		locator: AnyLocator,
 		resolvingScopes: Set<DefiniteLocator>,
+		mode: ResolutionMode,
 	): Promise<Canvas> {
 		// __within is part of every locator type via LocatorMeta — no cast needed
 		const explicitScope = locator.__within
@@ -134,21 +213,24 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		if (explicitScope instanceof HTMLElement) {
 			return withinElement(explicitScope)
 		}
-		return withinElement(await resolveScopeLocator(explicitScope, resolvingScopes))
+		return withinElement(await resolveScopeLocator(explicitScope, resolvingScopes, mode))
 	}
 
 	async function resolveLocator(
 		locator: AnyLocator,
 		resolvingScopes: Set<DefiniteLocator> = new Set(),
+		mode: ResolutionMode = 'normal',
 	): Promise<HTMLElement | HTMLElement[] | null> {
-		return await locator(await canvasFor(locator, resolvingScopes))
+		const canvas = await canvasFor(locator, resolvingScopes, mode)
+		return await locator(mode === 'action' ? immediateQueries(canvas) : canvas)
 	}
 
 	const elementFrom = async (
 		locator: DefiniteLocator,
 		message = 'Expected locator to resolve to an HTMLElement',
+		mode: ResolutionMode = 'normal',
 	) => {
-		const el = await resolveLocator(locator)
+		const el = await resolveLocator(locator, new Set(), mode)
 		invariant(el instanceof HTMLElement, message)
 		return el
 	}
@@ -168,16 +250,66 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		}
 	}
 
-	const afterClickDelay = async (locator: DefiniteLocator) => {
+	// Repeats only the lookup, and only while nothing matches: an overlay can
+	// hide the target for a moment. An ambiguous or invalid locator fails at once.
+	const waitForTarget = async (
+		locator: DefiniteLocator,
+		message: string | undefined,
+		deadline: number,
+	): Promise<HTMLElement> => {
+		try {
+			return await elementFrom(locator, message, 'action')
+		} catch (error) {
+			const remaining = deadline - Date.now()
+			if (!isMissingElementError(error) || remaining <= 0) {
+				throw error
+			}
+			await sleep(Math.min(targetPollInterval, remaining))
+			if (Date.now() >= deadline) {
+				throw error
+			}
+			return waitForTarget(locator, message, deadline)
+		}
+	}
+
+	const actionDeadline = () =>
+		Date.now() + (actorOptions.actionTimeout ?? getConfig().asyncUtilTimeout)
+
+	const actionTarget = (locator: DefiniteLocator, message?: string) =>
+		waitForTarget(locator, message, actionDeadline())
+
+	// Waits while the target cannot take a click yet, as during an overlay's
+	// open transition. At the deadline it returns the target, so user-event
+	// reports why it cannot click it.
+	const reachable = async (
+		resolve: () => Promise<HTMLElement>,
+		deadline: number,
+	): Promise<HTMLElement> => {
+		const el = await resolve()
+		const target = pointerTarget(el)
+		if (target || Date.now() >= deadline) {
+			return target ?? el
+		}
+		await sleep(targetPollInterval)
+		return reachable(resolve, deadline)
+	}
+
+	const clickTarget = (locator: DefiniteLocator, deadline: number) =>
+		reachable(() => waitForTarget(locator, undefined, deadline), deadline)
+
+	const afterClickDelay = async <T>(resolve: () => Promise<T>): Promise<T> => {
 		if (actorOptions.clickDelay && actorOptions.clickDelay > 0) {
 			await sleep(actorOptions.clickDelay)
 		}
-		return elementFrom(locator)
+		return resolve()
 	}
 
-	const click = async (locator: DefiniteLocator) => {
-		await ctx().userEvent.click(await afterClickDelay(locator))
+	const clickElement = async (resolve: () => Promise<HTMLElement>) => {
+		await ctx().userEvent.click(await afterClickDelay(resolve))
 	}
+
+	const click = (locator: DefiniteLocator) =>
+		clickElement(() => clickTarget(locator, actionDeadline()))
 
 	const editInput = async (
 		locator: DefiniteLocator,
@@ -190,7 +322,7 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 	) => {
 		const { userEvent } = ctx()
 		const message = 'Expected locator to resolve to an <input> or <textarea>'
-		const el = await elementFrom(locator, message)
+		const el = await actionTarget(locator, message)
 		invariant(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement, message)
 		const value =
 			el instanceof HTMLTextAreaElement ? expectedValue.replace(/\r\n?/g, '\n') : expectedValue
@@ -323,8 +455,14 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 			await userEvent.tab()
 		},
 		selectOption: async (locator: DefiniteLocator, value: string | RegExp) => {
-			const trigger = await afterClickDelay(locator)
-			const timeout = actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout
+			const resolved = await afterClickDelay(async () => {
+				const deadline = actionDeadline()
+				return { trigger: await waitForTarget(locator, undefined, deadline), deadline }
+			})
+			let trigger = resolved.trigger
+			const deadline = resolved.deadline
+			// The browser draws a native select's options outside the page, so pick
+			// one the way its picker does. selectOptions clicks the select itself.
 			if (trigger instanceof HTMLSelectElement) {
 				// Some fields load choices on focus or click. selectOptions handles
 				// the interaction itself when the choice is already present.
@@ -334,25 +472,21 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 				// Loading options can replace the whole select, and the click inside
 				// selectOptions can replace the select or the option it looked up.
 				// The deadline bounds only lookups and waits, never a started interaction.
-				let deadline = Date.now() + timeout
-				const findOption = async (): Promise<{
-					select: HTMLSelectElement
-					option: HTMLOptionElement
-				}> => {
-					try {
-						const select = await elementFrom(locator)
-						invariant(select instanceof HTMLSelectElement, 'Expected a native select')
-						const option = withinElement(select).getByRole<HTMLOptionElement>('option', {
-							name: value,
-						})
-						return { select, option }
-					} catch (error) {
-						if (Date.now() >= deadline) {
-							throw error
-						}
-						await sleep(50)
-						return findOption()
-					}
+				let optionDeadline =
+					Date.now() + (actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout)
+				const findOption = async () => {
+					const option = await waitForTarget(
+						async () => {
+							const select = await elementFrom(locator, undefined, 'action')
+							invariant(select instanceof HTMLSelectElement, 'Expected a native select')
+							return withinElement(select).getByRole('option', { name: value })
+						},
+						undefined,
+						optionDeadline,
+					)
+					const select = option.closest('select')
+					invariant(option instanceof HTMLOptionElement && select, 'Expected a native option')
+					return { select, option }
 				}
 				// Repeat the interaction only for a replaced select or option. An
 				// unchanged pair may commit the value later, as a controlled field does.
@@ -360,7 +494,7 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 					const { select, option } = await findOption()
 					const started = Date.now()
 					await ctx().userEvent.selectOptions(select, option)
-					deadline += Date.now() - started
+					optionDeadline += Date.now() - started
 					const replaced = async (): Promise<boolean> => {
 						const live = await findOption()
 						if (live.option.selected) {
@@ -369,21 +503,54 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 						if (live.select !== select || live.option !== option) {
 							return true
 						}
-						invariant(Date.now() < deadline, 'Expected the option to stay selected')
-						await sleep(50)
+						invariant(Date.now() < optionDeadline, 'Expected the option to stay selected')
+						await sleep(targetPollInterval)
 						return replaced()
 					}
 					if (await replaced()) {
-						invariant(Date.now() < deadline, 'Option was replaced while selecting')
-						await sleep(50)
+						invariant(Date.now() < optionDeadline, 'Option was replaced while selecting')
+						await sleep(targetPollInterval)
 						return selectNative()
 					}
 				}
 				await selectNative()
 				return
 			}
-			await ctx().userEvent.click(trigger)
-			await click(() => rootCanvas().findByRole('option', { name: value }, { timeout }))
+			await ctx().userEvent.click(
+				await reachable(async () => {
+					trigger = await waitForTarget(locator, undefined, deadline)
+					return trigger
+				}, deadline),
+			)
+			// Options sit in a portalled listbox even inside I.within(...), and may
+			// render after the open: lazy mounting, a transition, or remote data.
+			// The trigger's aria-controls names the popup it opened, so an option
+			// in another open listbox is never chosen. Without it, the option must
+			// be unique in the document. One optionTimeout budget covers finding the
+			// option and waiting until it takes clicks.
+			const optionDeadline =
+				Date.now() + (actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout)
+			await clickElement(() =>
+				reachable(
+					() =>
+						waitFor(
+							async () => {
+								try {
+									trigger = await elementFrom(locator, undefined, 'action')
+								} catch (error) {
+									// A modal popup can hide its original, still-connected
+									// trigger from role queries. Never reuse a detached one.
+									if (!trigger.isConnected || !isMissingElementError(error)) {
+										throw error
+									}
+								}
+								return popupOption(trigger, value)
+							},
+							{ timeout: Math.max(0, optionDeadline - Date.now()) },
+						),
+					optionDeadline,
+				),
+			)
 		},
 		clear: async (locator: DefiniteLocator) => {
 			await editInput(locator, '', async (el, userEvent) => {
@@ -499,8 +666,17 @@ function makeActor<M extends {}>(
 }
 
 export interface ActorOptions {
-	/** How long to wait for an option, in ms. Defaults to Testing Library's asyncUtilTimeout. */
+	/**
+	 * Milliseconds selectOption waits for the option after opening the trigger,
+	 * until it is found and takes clicks. Defaults to Testing Library's asyncUtilTimeout (1000 unless configured).
+	 */
 	optionTimeout?: number
+	/**
+	 * Milliseconds click, fill, clear, and selectOption's trigger wait for their
+	 * locator to match. Only a missing element is retried, and the action runs
+	 * once. 0 disables the wait. Defaults to Testing Library's asyncUtilTimeout.
+	 */
+	actionTimeout?: number
 	/**
 	 * Milliseconds to wait before each click. Useful for making interactions
 	 * observable when stories are played manually. Defaults to no delay.
