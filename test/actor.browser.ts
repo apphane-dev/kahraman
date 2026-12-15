@@ -121,6 +121,21 @@ test('finishes a slow selection that outlasts optionTimeout', async () => {
 	expect(changes).toBe(1)
 })
 
+test('retries a replaced select after a slow selection', async () => {
+	const html =
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>'
+	const I = mount(html, { optionTimeout: 250 }, { delay: 200 })
+	canvasElement.querySelector('select')!.addEventListener(
+		'focus',
+		(event) => {
+			;(event.target as Element).outerHTML = html
+		},
+		{ once: true },
+	)
+	await I.selectOption(country, 'Portugal')
+	expect(canvasElement.querySelector('select')!.value).toBe('pt')
+})
+
 test('loads options into a replacement select', async () => {
 	const I = mount('<select aria-label="Country"></select>')
 	setTimeout(() => {
