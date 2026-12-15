@@ -432,6 +432,10 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		seeChecked: async (locator: DefiniteLocator) => {
 			expect(await elementFrom(locator)).toBeChecked()
 		},
+		// Focus often moves in an effect after the action, so wait for it.
+		seeFocused: async (locator: DefiniteLocator) => {
+			await waitFor(async () => expect(await elementFrom(locator)).toHaveFocus())
+		},
 		dontSeeChecked: async (locator: DefiniteLocator) => {
 			expect(await elementFrom(locator)).not.toBeChecked()
 		},
@@ -589,6 +593,14 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		press: async (key: string) => {
 			await ctx().userEvent.keyboard(key)
 		},
+		focus: async (locator: DefiniteLocator) => {
+			const el = await actionTarget(locator)
+			el.focus()
+			expect(el).toHaveFocus()
+		},
+		tab: async (options?: { shift?: boolean }) => {
+			await ctx().userEvent.tab(options)
+		},
 		scope,
 		within: scope,
 		say: async (message: string) => {
@@ -617,6 +629,7 @@ export interface BaseActor {
 	seeInField(locator: DefiniteLocator, value: string | number): Promise<void>
 	dontSeeInField(locator: DefiniteLocator, value: string | number): Promise<void>
 	seeChecked(locator: DefiniteLocator): Promise<void>
+	seeFocused(locator: DefiniteLocator): Promise<void>
 	dontSeeChecked(locator: DefiniteLocator): Promise<void>
 	seeDisabled(locator: DefiniteLocator): Promise<void>
 	dontSeeDisabled(locator: DefiniteLocator): Promise<void>
@@ -631,6 +644,8 @@ export interface BaseActor {
 	selectOption(locator: DefiniteLocator, value: string | RegExp): Promise<void>
 	clear(locator: DefiniteLocator): Promise<void>
 	press(key: string): Promise<void>
+	focus(locator: DefiniteLocator): Promise<void>
+	tab(options?: { shift?: boolean }): Promise<void>
 	scope<T>(locator: DefiniteLocator, callback: () => MaybePromise<T>): Promise<T>
 	within<T>(locator: DefiniteLocator, callback: () => MaybePromise<T>): Promise<T>
 	say(message: string): Promise<void>

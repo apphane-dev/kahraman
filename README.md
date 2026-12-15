@@ -277,6 +277,10 @@ the lookup repeats. An ambiguous match fails immediately. Set `actionTimeout`
 in milliseconds to override Testing Library's timeout or use `0` for one lookup.
 This limit also applies to role and text locators with `.wait()` inside actions.
 
+`seeFocused` waits until the target has focus, since focus often moves in an
+effect after the action. `focus` waits for its target like `click`, then fails
+if the element cannot take focus. `tab` calls `userEvent.tab`.
+
 If a target has `pointer-events: none`, the actor checks which element receives
 a click at its visible center. It can click the immediate parent when the
 browser hits that parent. Otherwise it waits for the target to accept clicks.
@@ -288,6 +292,7 @@ await I.dontSee(button('Delete')) // absent
 await I.waitExit(role('status')) // wait for it to disappear (stabilization)
 await I.seeInField(role('textbox', 'Email'), 'ada@example.com')
 await I.seeChecked(role('checkbox', 'Remember me'))
+await I.seeFocused(role('textbox', 'Email')) // waits until it has focus
 await I.seeDisabled(button('Save'))
 await I.seeAttribute(link('Docs'), 'target', '_blank')
 await I.seeNumberOfElements(role('listitem').all(), 3)
@@ -298,6 +303,8 @@ await I.fill(role('textbox', 'Email'), 'ada@example.com')
 await I.clear(role('textbox', 'Email'))
 await I.selectOption(role('combobox', 'Country'), 'Portugal')
 await I.press('{Enter}')
+await I.focus(button('Save'))
+await I.tab() // or I.tab({ shift: true })
 
 // Scoping
 await I.within(role('main'), async () => {

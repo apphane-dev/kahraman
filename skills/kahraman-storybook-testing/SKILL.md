@@ -147,8 +147,8 @@ assertion. Besides `see`, `dontSee`, `click`, and `fill`, check for the existing
 actor operations before reaching for raw `userEvent` or DOM assertions:
 
 - field and state assertions: `seeInField`, `seeChecked`, `seeDisabled`,
-  `seeAttribute`, and `seeNumberOfElements`;
-- interactions: `clear`, `selectOption`, and `press`;
+  `seeFocused`, `seeAttribute`, and `seeNumberOfElements`;
+- interactions: `clear`, `selectOption`, `press`, `focus`, and `tab`;
 - extraction: `grabTextFrom` and `grabTextFromAll`;
 - controlled resilience: `tryTo`, `retryTo`, and `hopeThat`.
 
@@ -156,7 +156,7 @@ Use `tryTo` only for genuinely optional behavior, not to turn a required outcome
 into a silent branch. Use `hopeThat` when several independent assertions should
 be reported together, and finish with `I.hopeThat.noErrors()` so collected
 failures cannot pass unnoticed. Raw Storybook/browser APIs remain appropriate
-for capabilities the actor does not model, such as focus, history, geometry, or
+for capabilities the actor does not model, such as history, geometry, or
 screenshots.
 
 ## Build reusable page vocabulary with actor extensions
@@ -368,8 +368,8 @@ Default.test('creates a connection after completing the form', async () => {
 
 Prefer a journey that proves meaningful behavior over asserting internal state.
 Direct browser APIs or raw `storybook/test` assertions are appropriate for
-things outside the actor's scope, such as browser history, geometry, keyboard
-focus, screenshots, or an external admin panel. Keep that exceptional code
+things outside the actor's scope, such as browser history, geometry,
+screenshots, or an external admin panel. Keep that exceptional code
 local and use `waitFor` for its observable condition.
 
 ## Optional recommendation: responsive variants
