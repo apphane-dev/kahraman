@@ -238,8 +238,25 @@ role('alert').maybe() // queryBy* (nullable)
 | `.within(s)` | scope to `s`        | same variant, scoped |
 | `.options()` | merge query options | same variant         |
 
-`.within(scope)` accepts a locator, an `HTMLElement`, or `'global'` for the
-whole document body.
+Locators search the story document's body. This includes dialogs and menus
+rendered outside the canvas. On a docs page, several stories can share the
+same document. Use `.within(context.canvasElement)` to isolate one story.
+
+`.within(scope)` accepts a locator or an HTMLElement. To migrate a
+`.within('global')` call, omit the modifier at the top level. Inside
+`I.within(...)`, specify the document body to leave the active scope.
+
+```ts
+await I.within(role('group', 'Form'), async () => {
+	await I.click(button('Open dialog'))
+	await I.see(role('dialog').within(context.canvasElement.ownerDocument.body))
+})
+```
+
+Text queries skip `script, style, .sb-wrapper, .sb-wrapper *` to exclude
+Storybook placeholders. Set `createActor({ textIgnore: 'script, style' })`
+to replace the selector or use `false` to disable filtering. A query's
+`.options({ ignore })` takes precedence. Role queries use their own defaults.
 
 ## Actor methods
 

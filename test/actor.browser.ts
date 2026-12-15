@@ -1,6 +1,6 @@
 import { userEvent } from 'storybook/test'
 import { afterEach, expect, test, vi } from 'vitest'
-import { createActor, role, type ActorOptions } from '../src/index'
+import { createActor, role, text, type ActorOptions } from '../src/index'
 
 const canvasElement = document.createElement('div')
 const mount = (html: string, options: ActorOptions = {}) => {
@@ -109,4 +109,22 @@ test('clicks the parent when the browser hit test reaches it', async () => {
 	canvasElement.querySelector('label')!.onclick = clicked
 	await I.click(role('button', 'Open'))
 	expect(clicked).toHaveBeenCalledTimes(1)
+})
+
+test('finds portals by default and respects explicit scopes', async () => {
+	const I = mount('<div role="group"><div class="sb-wrapper">Saved</div></div>')
+	const portal = document.createElement('div')
+	portal.role = 'dialog'
+	portal.textContent = 'Saved'
+	document.body.append(portal)
+	try {
+		expect(await I.see(text('Saved'))).toBe(portal)
+		await I.dontSee(role('dialog').within(canvasElement))
+		await I.within(role('group'), async () => {
+			await I.dontSee(role('dialog'))
+			expect(await I.see(role('dialog').within(document.body))).toBe(portal)
+		})
+	} finally {
+		portal.remove()
+	}
 })
