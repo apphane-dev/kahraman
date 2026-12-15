@@ -317,20 +317,21 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 					await ctx().userEvent.click(trigger)
 				}
 				// Loading options can replace the whole select, and the click inside
-				// selectOptions can replace the option it already looked up. Resolve
-				// both nodes together and retry until the option stays selected.
+				// selectOptions can replace the select or the option it looked up.
+				// Retry until the live select shows the option as selected.
+				const liveOption = async () => {
+					const select = await elementFrom(locator)
+					invariant(select instanceof HTMLSelectElement, 'Expected a native select')
+					const option = withinElement(select).getByRole<HTMLOptionElement>('option', {
+						name: value,
+					})
+					return { select, option }
+				}
 				await waitFor(
 					async () => {
-						const select = await elementFrom(locator)
-						invariant(select instanceof HTMLSelectElement, 'Expected a native select')
-						const option = withinElement(select).getByRole<HTMLOptionElement>('option', {
-							name: value,
-						})
+						const { select, option } = await liveOption()
 						await ctx().userEvent.selectOptions(select, option)
-						invariant(
-							select.contains(option) && option.selected,
-							'Option was replaced while selecting',
-						)
+						invariant((await liveOption()).option.selected, 'Option was replaced while selecting')
 					},
 					{ timeout },
 				)
