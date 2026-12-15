@@ -189,11 +189,15 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		const options = new Set(
 			popups.flatMap((popup) => withinElement(popup).queryAllByRole('option', { name })),
 		)
-		invariant(
-			options.size === 1,
-			`Expected one option named ${String(name)} in "${controls}", found ${options.size}`,
+		const [option] = options
+		if (option && options.size === 1) {
+			return option
+		}
+		const found = option ? 'Found multiple elements' : 'Unable to find an accessible element'
+		throw getConfig().getElementError(
+			`${found} with the role "option" and name "${String(name)}" in "${controls}"`,
+			popups[0]!,
 		)
-		return [...options][0]!
 	}
 
 	function activeCanvas() {
