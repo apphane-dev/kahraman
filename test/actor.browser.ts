@@ -50,6 +50,38 @@ test('selects an option that focus replaces', async () => {
 	expect(field.value).toBe('pt')
 })
 
+test('selects in the select that focus replaces', async () => {
+	const html =
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>'
+	const I = mount(html)
+	canvasElement.querySelector('select')!.addEventListener(
+		'focus',
+		(event) => {
+			;(event.target as Element).outerHTML = html
+		},
+		{ once: true },
+	)
+	await I.selectOption(country, 'Portugal')
+	expect(canvasElement.querySelector('select')!.value).toBe('pt')
+})
+
+test('accepts a change handler that rebuilds the selected option', async () => {
+	const I = mount(
+		'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>',
+	)
+	const field = canvasElement.querySelector('select')!
+	let changes = 0
+	field.addEventListener('change', () => {
+		changes++
+		const value = field.value
+		field.innerHTML = '<option>Choose</option><option value="pt">Portugal</option>'
+		field.value = value
+	})
+	await I.selectOption(country, 'Portugal')
+	expect(field.value).toBe('pt')
+	expect(changes).toBe(1)
+})
+
 test('loads options into a replacement select', async () => {
 	const I = mount('<select aria-label="Country"></select>')
 	setTimeout(() => {
