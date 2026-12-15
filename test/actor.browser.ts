@@ -277,6 +277,7 @@ test('tab moves focus forward and back', async () => {
 	await I.seeFocused(role('button', 'Save'))
 	await I.tab({ shift: true })
 	await I.seeFocused(role('button', 'Open'))
+})
 
 test('looks once more when a long task outlasts the action wait', async () => {
 	const I = mount('<p>Loading</p>', { actionTimeout: 100 })
