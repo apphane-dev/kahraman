@@ -25,3 +25,8 @@ do not enter, so most scenarios are known gaps under ticket 17.
 button works, so the gaps are in the queries, not the fixture. The `page`
 journey waits out each gap's lookup, so the kit raises its test timeout. The
 [conformance matrix](../../../MATRIX.md) records the gaps.
+
+The public `Demo` test uses the default actor but skips known gaps without
+waiting for expected failures. The ordinary `Page` remains the full conformance
+regression and still checks those failures. The matrix describes the default
+actor, not a claim that skipped demo interactions work.
