@@ -1,5 +1,11 @@
 # kahraman
 
+## 0.5.1
+
+### Patch Changes
+
+- 72def76: Stop publishing the `brand/` images, which cut the install size by about 153 kB.
+
 ## 0.5.0
 
 ### Minor Changes
