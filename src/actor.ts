@@ -457,29 +457,28 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 					await ctx().userEvent.click(trigger)
 				}
 				// Loading options can replace the whole select, and the click inside
-				// selectOptions can replace the option it already looked up. Resolve
-				// both nodes together and retry until the option stays selected.
+				// selectOptions can replace the select or the option it looked up.
+				// Retry until the live select shows the option as selected.
 				const optionDeadline =
 					Date.now() + (actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout)
-				const initial = trigger
-				const selectNative = async (): Promise<void> => {
-					let select = initial
+				const liveOption = async () => {
 					const option = await waitForTarget(
 						async () => {
-							const current = await elementFrom(locator, undefined, 'action')
-							invariant(current instanceof HTMLSelectElement, 'Expected a native select')
-							const match = withinElement(current).getByRole<HTMLOptionElement>('option', {
-								name: value,
-							})
-							select = current
-							return match
+							const select = await elementFrom(locator, undefined, 'action')
+							invariant(select instanceof HTMLSelectElement, 'Expected a native select')
+							return withinElement(select).getByRole('option', { name: value })
 						},
 						undefined,
 						optionDeadline,
 					)
-					invariant(option instanceof HTMLOptionElement, 'Expected a native option')
+					const select = option.closest('select')
+					invariant(option instanceof HTMLOptionElement && select, 'Expected a native option')
+					return { select, option }
+				}
+				const selectNative = async (): Promise<void> => {
+					const { select, option } = await liveOption()
 					await ctx().userEvent.selectOptions(select, option)
-					if (select.contains(option) && option.selected) {
+					if ((await liveOption()).option.selected) {
 						return
 					}
 					invariant(Date.now() < optionDeadline, 'Option was replaced while selecting')
