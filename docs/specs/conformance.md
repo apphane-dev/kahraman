@@ -19,6 +19,7 @@ conformance/
   kits/<kit>/       private package: one Storybook project per UI kit
   kits/<kit>/regressions/  browser regressions, not matrix scenarios
   MATRIX.md         generated, checked in
+  matrix.json       data for the website
 ```
 
 - All packages are private workspace members. None appear in the root `files`
@@ -131,6 +132,17 @@ holding the workaround), or n/a. It reads manifests and story
 files and needs no browser.
 CI regenerates it and runs `git diff --exit-code`. The README links it under
 Conformance playgrounds.
+
+## Website demo
+
+`pnpm conformance:demo` packs six static Storybooks and the generated matrix
+into `conformance-demo.tar.gz`. The `demo` story skips known gaps and uses
+the kit's workaround for each different ARIA pattern. The `page` story
+checks expected errors. Run `pnpm conformance:demo:smoke` to play both stories
+from the archive in Chromium and verify their final state.
+
+Run the Conformance demo workflow manually to publish a prerelease. It prints
+the archive URL, SHA-256 and size for the website.
 
 ## CI
 

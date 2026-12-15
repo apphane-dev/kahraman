@@ -582,6 +582,10 @@ its styling; their shared preset contains only test configuration. The
 [conformance matrix](https://github.com/apphane-dev/kahraman/blob/main/conformance/MATRIX.md) distinguishes passing scenarios
 from checked known gaps and different ARIA patterns.
 
+Use `pnpm conformance:demo` to build the website archive and
+`pnpm conformance:demo:smoke` to check it in Chromium. Each kit's Demo
+story skips known gaps. The Page story checks the expected errors.
+
 ### Testing the pure helpers
 
 kahraman's own suite unit-tests the Storybook-free logic: locator labels,
