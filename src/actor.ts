@@ -318,23 +318,50 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 				}
 				// Loading options can replace the whole select, and the click inside
 				// selectOptions can replace the select or the option it looked up.
-				// Retry until the live select shows the option as selected.
-				const liveOption = async () => {
-					const select = await elementFrom(locator)
-					invariant(select instanceof HTMLSelectElement, 'Expected a native select')
-					const option = withinElement(select).getByRole<HTMLOptionElement>('option', {
-						name: value,
-					})
-					return { select, option }
+				// The deadline bounds only lookups, never a started interaction.
+				const deadline = Date.now() + timeout
+				const findOption = async (): Promise<{
+					select: HTMLSelectElement
+					option: HTMLOptionElement
+				}> => {
+					try {
+						const select = await elementFrom(locator)
+						invariant(select instanceof HTMLSelectElement, 'Expected a native select')
+						const option = withinElement(select).getByRole<HTMLOptionElement>('option', {
+							name: value,
+						})
+						return { select, option }
+					} catch (error) {
+						if (Date.now() >= deadline) {
+							throw error
+						}
+						await sleep(50)
+						return findOption()
+					}
 				}
-				await waitFor(
-					async () => {
-						const { select, option } = await liveOption()
-						await ctx().userEvent.selectOptions(select, option)
-						invariant((await liveOption()).option.selected, 'Option was replaced while selecting')
-					},
-					{ timeout },
-				)
+				// Repeat the interaction only for a replaced select or option. An
+				// unchanged pair may commit the value later, as a controlled field does.
+				const selectNative = async (): Promise<void> => {
+					const { select, option } = await findOption()
+					await ctx().userEvent.selectOptions(select, option)
+					const replaced = async (): Promise<boolean> => {
+						const live = await findOption()
+						if (live.option.selected) {
+							return false
+						}
+						if (live.select !== select || live.option !== option) {
+							return true
+						}
+						invariant(Date.now() < deadline, 'Expected the option to stay selected')
+						await sleep(50)
+						return replaced()
+					}
+					if (await replaced()) {
+						invariant(Date.now() < deadline, 'Option was replaced while selecting')
+						return selectNative()
+					}
+				}
+				await selectNative()
 				return
 			}
 			await ctx().userEvent.click(trigger)
