@@ -114,6 +114,35 @@ const attemptRetry = async <T>(
 	}
 }
 
+// Storybook's hidden wrappers contain placeholder text that would otherwise
+// match document-wide queries. Keep this policy at the actor boundary.
+const storybookChrome = 'script, style, .sb-wrapper, .sb-wrapper *'
+
+const withTextIgnore = (
+	canvas: Canvas,
+	ignore: NonNullable<ActorOptions['textIgnore']>,
+): Canvas => ({
+	...canvas,
+	getByText: <T extends HTMLElement = HTMLElement>(
+		...[value, options]: Parameters<Canvas['getByText']>
+	) => canvas.getByText<T>(value, { ignore, ...options }),
+	queryByText: <T extends HTMLElement = HTMLElement>(
+		...[value, options]: Parameters<Canvas['queryByText']>
+	) => canvas.queryByText<T>(value, { ignore, ...options }),
+	findByText: <T extends HTMLElement = HTMLElement>(
+		...[value, options, waitOptions]: Parameters<Canvas['findByText']>
+	) => canvas.findByText<T>(value, { ignore, ...options }, waitOptions),
+	getAllByText: <T extends HTMLElement = HTMLElement>(
+		...[value, options]: Parameters<Canvas['getAllByText']>
+	) => canvas.getAllByText<T>(value, { ignore, ...options }),
+	queryAllByText: <T extends HTMLElement = HTMLElement>(
+		...[value, options]: Parameters<Canvas['queryAllByText']>
+	) => canvas.queryAllByText<T>(value, { ignore, ...options }),
+	findAllByText: <T extends HTMLElement = HTMLElement>(
+		...[value, options, waitOptions]: Parameters<Canvas['findAllByText']>
+	) => canvas.findAllByText<T>(value, { ignore, ...options }, waitOptions),
+})
+
 // Actions own their polling budget; fluent role/text .wait() locators must not
 // start a second Testing Library wait inside an action or its locator scopes.
 const immediateQueries = (canvas: Canvas): Canvas => ({
@@ -173,7 +202,7 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 
 	function activeCanvas() {
 		const scope = scopeStack.at(-1)
-		return withinElement(scope ?? ctx().canvasElement)
+		return scope ? withinElement(scope) : rootCanvas()
 	}
 
 	async function resolveScopeLocator(
@@ -207,9 +236,6 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		if (!explicitScope) {
 			return activeCanvas()
 		}
-		if (explicitScope === 'global') {
-			return rootCanvas()
-		}
 		if (explicitScope instanceof HTMLElement) {
 			return withinElement(explicitScope)
 		}
@@ -221,7 +247,10 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		resolvingScopes: Set<DefiniteLocator> = new Set(),
 		mode: ResolutionMode = 'normal',
 	): Promise<HTMLElement | HTMLElement[] | null> {
-		const canvas = await canvasFor(locator, resolvingScopes, mode)
+		const canvas = withTextIgnore(
+			await canvasFor(locator, resolvingScopes, mode),
+			actorOptions.textIgnore ?? storybookChrome,
+		)
 		return await locator(mode === 'action' ? immediateQueries(canvas) : canvas)
 	}
 
@@ -666,6 +695,12 @@ function makeActor<M extends {}>(
 }
 
 export interface ActorOptions {
+	/**
+	 * CSS selector excluded from this actor's text queries. Defaults to
+	 * 'script, style, .sb-wrapper, .sb-wrapper *'. A custom selector replaces
+	 * the default; false disables filtering. A query's ignore option wins.
+	 */
+	textIgnore?: NonNullable<Parameters<Canvas['getByText']>[1]>['ignore']
 	/**
 	 * Milliseconds selectOption waits for the option after opening the trigger,
 	 * until it is found and takes clicks. Defaults to Testing Library's asyncUtilTimeout (1000 unless configured).
