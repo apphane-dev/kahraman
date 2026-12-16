@@ -6,18 +6,20 @@ import browserTests from './actor.browser.ts?raw'
 // imagined, such as "a select adds its options on focus", has no such link,
 // so its test and the code it would justify stay out.
 const source = /^\/\/ Seen in: https:\/\/\S+$/
-// test(…), it.only(…), test.each([…])(…), with any quote and indentation.
-const declaration = /^(?:test|it)\b[\w.]*(?:\(.*\))?\(\s*(['"`])(.+?)\1/
+// The line that opens test(…), it.only(…) or test.each(…), at any indentation.
+// Arguments may wrap onto later lines, so they are not parsed.
+const declaration = /^(?:test|it)(?:\.\w+)*\(/
 
 test('every actor browser test links the source of its behavior', () => {
 	const lines = browserTests.split('\n').map((line) => line.trim())
-	const tests = lines.flatMap((line, index) => {
-		const name = declaration.exec(line)?.[2]
-		return name === undefined ? [] : [{ name, sourced: source.test(lines[index - 1] ?? '') }]
-	})
+	const tests = lines.flatMap((line, index) =>
+		declaration.test(line)
+			? [{ at: `line ${index + 1}: ${line}`, sourced: source.test(lines[index - 1] ?? '') }]
+			: [],
+	)
 	expect(tests.length).toBeGreaterThan(0)
 	expect(
-		tests.filter((t) => !t.sourced).map((t) => t.name),
+		tests.filter((t) => !t.sourced).map((t) => t.at),
 		'Put "// Seen in: https://…" right above each test, linking a spec or real source code',
 	).toEqual([])
 })
