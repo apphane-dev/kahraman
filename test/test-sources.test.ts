@@ -6,11 +6,13 @@ import browserTests from './actor.browser.ts?raw'
 // imagined, such as "a select adds its options on focus", has no such link,
 // so its test and the code it would justify stay out.
 const source = /^\/\/ Seen in: https:\/\/\S+$/
+// test(…), it.only(…), test.each([…])(…), with any quote and indentation.
+const declaration = /^(?:test|it)\b[\w.]*(?:\(.*\))?\(\s*(['"`])(.+?)\1/
 
 test('every actor browser test links the source of its behavior', () => {
-	const lines = browserTests.split('\n')
+	const lines = browserTests.split('\n').map((line) => line.trim())
 	const tests = lines.flatMap((line, index) => {
-		const name = /^test(?:\.each\(.*\))?\('([^']+)'/.exec(line)?.[1]
+		const name = declaration.exec(line)?.[2]
 		return name === undefined ? [] : [{ name, sourced: source.test(lines[index - 1] ?? '') }]
 	})
 	expect(tests.length).toBeGreaterThan(0)
