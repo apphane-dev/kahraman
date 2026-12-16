@@ -20,6 +20,7 @@ const country = role('combobox', 'Country')
 const select =
 	'<select aria-label="Country"><option>Choose</option><option value="pt">Portugal</option></select>'
 
+// Seen in: https://html.spec.whatwg.org/multipage/form-elements.html#the-select-element
 test('picks the accessible name in the right select and fires change once', async () => {
 	const I = mount(select + select.replace('Country', 'Origin'))
 	const changed = vi.fn()
@@ -30,6 +31,7 @@ test('picks the accessible name in the right select and fires change once', asyn
 	expect(await I.grabValueFrom(role('combobox', 'Origin'))).toBe('Choose')
 })
 
+// Seen in: https://github.com/django/django/blob/976cd713ffcff77d5b51a445c52d17818ff56b6e/django/contrib/admin/static/admin/js/admin/RelatedObjectLookups.js#L160-L170
 test('waits for choices that load into the select', async () => {
 	const I = mount('<select aria-label="Country"><option>Choose</option></select>')
 	const field = canvasElement.querySelector('select')!
@@ -38,6 +40,7 @@ test('waits for choices that load into the select', async () => {
 	expect(field.value).toBe('pt')
 })
 
+// Seen in: https://github.com/JedWatson/react-select/blob/4b6948078684bee394e09dd8e7cdc2d7f89e0fad/packages/react-select/src/useAsync.ts#L166
 test('waits for a custom listbox after one click', async () => {
 	const I = mount('<button role="combobox" aria-label="Country">Country</button>')
 	const trigger = await I.see(country)
@@ -55,12 +58,14 @@ test('waits for a custom listbox after one click', async () => {
 	expect(choose).toHaveBeenCalledTimes(1)
 })
 
+// Seen in: https://github.com/microsoft/playwright/blob/bc164873ac80976fdef1f27fa9ca05a376ab712b/packages/injected/src/injectedScript.ts#L896-L897
 test('reports a missing native option without selecting another value', async () => {
 	const I = mount(select, { optionTimeout: 25 })
 	await expect(I.selectOption(country, 'Spain')).rejects.toThrow('Unable to find')
 	expect(await I.grabValueFrom(country)).toBe('Choose')
 })
 
+// Seen in: https://html.spec.whatwg.org/multipage/form-elements.html#concept-textarea-api-value
 test('fills literal multiline text, tabs out and clears a textarea', async () => {
 	const I = mount('<textarea aria-label="Notes">replace me</textarea><button>Next</button>')
 	const notes = role('textbox', 'Notes')
@@ -71,6 +76,7 @@ test('fills literal multiline text, tabs out and clears a textarea', async () =>
 	expect(await I.grabValueFrom(notes)).toBe('')
 })
 
+// Seen in: https://github.com/testing-library/user-event/blob/166517a3d457b9e5a2a348aaf258e7f290fd4c8b/src/utils/keyDef/readNextDescriptor.ts#L1-L4
 test('fills an input with literal keys and clears it on empty text', async () => {
 	const I = mount('<input aria-label="Name" value="replace me">')
 	const name = role('textbox', 'Name')
@@ -80,6 +86,7 @@ test('fills an input with literal keys and clears it on empty text', async () =>
 	expect(await I.grabValueFrom(name)).toBe('')
 })
 
+// Seen in: https://github.com/microsoft/playwright/blob/bc164873ac80976fdef1f27fa9ca05a376ab712b/packages/playwright-core/src/server/dom.ts#L360-L365
 test('waits for the target to appear and clicks once', async () => {
 	const I = mount('<button hidden>Save</button>')
 	const save = canvasElement.querySelector('button')!
@@ -92,6 +99,7 @@ test('waits for the target to appear and clicks once', async () => {
 	expect(clicked).toHaveBeenCalledTimes(1)
 })
 
+// Seen in: https://github.com/radix-ui/primitives/blob/fd4aefc097cf1b2194cbe5743cd7f73a0560cd45/packages/react/select/src/select.tsx#L378
 test('only selects inside the controlled popup', async () => {
 	const I = mount(`<button role="combobox" aria-label="Country" aria-controls="choices"></button>
 		<button role="option">Portugal</button>
@@ -102,6 +110,7 @@ test('only selects inside the controlled popup', async () => {
 	expect(clicked).toHaveBeenCalledTimes(1)
 })
 
+// Seen in: https://www.w3.org/TR/wai-aria-1.2/#aria-controls
 test('searches every popup that aria-controls names', async () => {
 	const I =
 		mount(`<button role="combobox" aria-label="Country" aria-controls="help choices"></button>
@@ -114,6 +123,7 @@ test('searches every popup that aria-controls names', async () => {
 	expect(clicked).toHaveBeenCalledTimes(1)
 })
 
+// Seen in: https://github.com/radix-ui/primitives/blob/fd4aefc097cf1b2194cbe5743cd7f73a0560cd45/packages/react/select/src/select.tsx#L475
 test('clicks the parent when the browser hit test reaches it', async () => {
 	const I = mount('<label><span style="pointer-events:none" role="button">Open</span></label>')
 	const clicked = vi.fn()
@@ -122,6 +132,7 @@ test('clicks the parent when the browser hit test reaches it', async () => {
 	expect(clicked).toHaveBeenCalledTimes(1)
 })
 
+// Seen in: https://github.com/radix-ui/primitives/blob/fd4aefc097cf1b2194cbe5743cd7f73a0560cd45/packages/react/portal/src/portal.tsx#L47
 test('finds portals by default and respects explicit scopes', async () => {
 	const I = mount('<div role="group"><div class="sb-wrapper">Saved</div></div>')
 	const portal = document.createElement('div')
@@ -140,29 +151,34 @@ test('finds portals by default and respects explicit scopes', async () => {
 	}
 })
 
+// Seen in: https://github.com/radix-ui/primitives/blob/fd4aefc097cf1b2194cbe5743cd7f73a0560cd45/packages/react/focus-scope/src/focus-scope.tsx#L204-L215
 test('seeFocused waits for focus to arrive', async () => {
 	const I = mount('<button>Open</button><button>Save</button>')
 	setTimeout(() => canvasElement.querySelectorAll('button')[1]!.focus(), 25)
 	await I.seeFocused(role('button', 'Save'))
 })
 
+// Seen in: https://html.spec.whatwg.org/multipage/interaction.html#focused-area-of-the-document
 test('seeFocused fails while another element has focus', async () => {
 	const I = mount('<button>Open</button><button>Save</button>')
 	canvasElement.querySelector('button')!.focus()
 	await expect(I.seeFocused(role('button', 'Save'))).rejects.toThrow(/toHaveFocus/)
 })
 
+// Seen in: https://html.spec.whatwg.org/multipage/interaction.html#dom-focus
 test('focus moves focus to the target', async () => {
 	const I = mount('<button>Open</button><button>Save</button>')
 	await I.focus(role('button', 'Save'))
 	expect(document.activeElement).toBe(canvasElement.querySelectorAll('button')[1])
 })
 
+// Seen in: https://html.spec.whatwg.org/multipage/interaction.html#focusable-area
 test('focus fails on an element that cannot take focus', async () => {
 	const I = mount('<div role="note">Saved</div>')
 	await expect(I.focus(role('note'))).rejects.toThrow(/toHaveFocus/)
 })
 
+// Seen in: https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation
 test('tab moves focus forward and back', async () => {
 	const I = mount('<button>Open</button><button>Save</button>')
 	await I.focus(role('button', 'Open'))
@@ -172,6 +188,7 @@ test('tab moves focus forward and back', async () => {
 	await I.seeFocused(role('button', 'Open'))
 })
 
+// Seen in: https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers
 test('looks once more when a long task outlasts the action wait', async () => {
 	const I = mount('<p>Loading</p>', { actionTimeout: 100 })
 	const clicked = vi.fn()
