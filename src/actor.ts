@@ -423,6 +423,12 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		)
 		const select = option.closest('select')
 		invariant(option instanceof HTMLOptionElement && select, 'Expected a native option')
+		// selectOptions silently skips a disabled select or option. :disabled also
+		// covers a disabled fieldset or optgroup around them.
+		invariant(
+			!select.matches(':disabled') && !option.matches(':disabled'),
+			'Expected an enabled select and option',
+		)
 		await ctx().userEvent.selectOptions(select, option)
 	}
 

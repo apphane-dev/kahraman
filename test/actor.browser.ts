@@ -58,6 +58,19 @@ test('waits for a custom listbox after one click', async () => {
 	expect(choose).toHaveBeenCalledTimes(1)
 })
 
+// Seen in: https://github.com/microsoft/playwright/blob/bc164873ac80976fdef1f27fa9ca05a376ab712b/packages/injected/src/injectedScript.ts#L886-L887
+test.each([
+	['select', '<fieldset disabled>' + select + '</fieldset>'],
+	[
+		'option',
+		'<select aria-label="Country"><option>Choose</option><optgroup label="Europe" disabled><option value="pt">Portugal</option></optgroup></select>',
+	],
+])('reports a disabled %s without selecting it', async (_, html) => {
+	const I = mount(html)
+	await expect(I.selectOption(country, 'Portugal')).rejects.toThrow('Expected an enabled select')
+	expect(await I.grabValueFrom(country)).toBe('Choose')
+})
+
 // Seen in: https://github.com/microsoft/playwright/blob/bc164873ac80976fdef1f27fa9ca05a376ab712b/packages/injected/src/injectedScript.ts#L896-L897
 test('reports a missing native option without selecting another value', async () => {
 	const I = mount(select, { optionTimeout: 25 })
