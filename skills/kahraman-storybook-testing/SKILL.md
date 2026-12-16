@@ -203,9 +203,9 @@ Use locator modifiers deliberately:
   omitting it inside `I.within(...)` keeps the query in the active scope.
 - `locator.options(...)` supplies Testing Library query options.
 
-By default, locators search the whole document, including portals. Scope
-feature assertions to the region under test so global chrome and toasts do not
-produce false matches:
+By default, locators search the story document's body, including portals.
+Scope feature assertions to the region under test so global chrome and toasts
+do not produce false matches:
 
 ```ts
 await I.within(role('main'), async () => {
