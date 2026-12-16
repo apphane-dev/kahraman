@@ -408,6 +408,107 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		},
 	) satisfies HopeThat
 
+	// The browser draws a native select's options outside the page, so pick
+	// one the way its picker does. selectOptions clicks the select itself.
+	const selectNativeOption = async (
+		locator: DefiniteLocator,
+		trigger: HTMLSelectElement,
+		value: string | RegExp,
+	) => {
+		// Some fields load choices on focus or click. selectOptions handles
+		// the interaction itself when the choice is already present.
+		if (!withinElement(trigger).queryByRole('option', { name: value })) {
+			await ctx().userEvent.click(trigger)
+		}
+		// Loading options can replace the whole select, and the click inside
+		// selectOptions can replace the select or the option it looked up.
+		// The deadline bounds only lookups and waits, never a started interaction.
+		let optionDeadline = Date.now() + (actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout)
+		const findOption = async () => {
+			const option = await waitForTarget(
+				async () => {
+					const select = await elementFrom(locator, undefined, 'action')
+					invariant(select instanceof HTMLSelectElement, 'Expected a native select')
+					return withinElement(select).getByRole('option', { name: value })
+				},
+				undefined,
+				optionDeadline,
+			)
+			const select = option.closest('select')
+			invariant(option instanceof HTMLOptionElement && select, 'Expected a native option')
+			return { select, option }
+		}
+		// Repeat the interaction only for a replaced select or option. An
+		// unchanged pair may commit the value later, as a controlled field does.
+		const selectNative = async (): Promise<void> => {
+			const { select, option } = await findOption()
+			const started = Date.now()
+			await ctx().userEvent.selectOptions(select, option)
+			optionDeadline += Date.now() - started
+			const replaced = async (): Promise<boolean> => {
+				const live = await findOption()
+				if (live.option.selected) {
+					return false
+				}
+				if (live.select !== select || live.option !== option) {
+					return true
+				}
+				invariant(Date.now() < optionDeadline, 'Expected the option to stay selected')
+				await sleep(targetPollInterval)
+				return replaced()
+			}
+			if (await replaced()) {
+				invariant(Date.now() < optionDeadline, 'Option was replaced while selecting')
+				await sleep(targetPollInterval)
+				return selectNative()
+			}
+		}
+		await selectNative()
+	}
+
+	const selectPopupOption = async (
+		locator: DefiniteLocator,
+		value: string | RegExp,
+		deadline: number,
+	) => {
+		// reachable resolves the trigger before anything reads it.
+		let trigger: HTMLElement
+		await ctx().userEvent.click(
+			await reachable(async () => {
+				trigger = await waitForTarget(locator, undefined, deadline)
+				return trigger
+			}, deadline),
+		)
+		// Options sit in a portalled listbox even inside I.within(...), and may
+		// render after the open: lazy mounting, a transition, or remote data.
+		// The trigger's aria-controls names the popup it opened, so an option
+		// in another open listbox is never chosen. Without it, the option must
+		// be unique in the document. One optionTimeout budget covers finding the
+		// option and waiting until it takes clicks.
+		const optionDeadline = Date.now() + (actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout)
+		await clickElement(() =>
+			reachable(
+				() =>
+					waitFor(
+						async () => {
+							try {
+								trigger = await elementFrom(locator, undefined, 'action')
+							} catch (error) {
+								// A modal popup can hide its original, still-connected
+								// trigger from role queries. Never reuse a detached one.
+								if (!trigger.isConnected || !isMissingElementError(error)) {
+									throw error
+								}
+							}
+							return popupOption(trigger, value)
+						},
+						{ timeout: Math.max(0, optionDeadline - Date.now()) },
+					),
+				optionDeadline,
+			),
+		)
+	}
+
 	const methods = {
 		resolveLocator,
 		see: async (locator: AnyLocator) => {
@@ -491,98 +592,10 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 				const deadline = actionDeadline()
 				return { trigger: await waitForTarget(locator, undefined, deadline), deadline }
 			})
-			let trigger = resolved.trigger
-			const deadline = resolved.deadline
-			// The browser draws a native select's options outside the page, so pick
-			// one the way its picker does. selectOptions clicks the select itself.
-			if (trigger instanceof HTMLSelectElement) {
-				// Some fields load choices on focus or click. selectOptions handles
-				// the interaction itself when the choice is already present.
-				if (!withinElement(trigger).queryByRole('option', { name: value })) {
-					await ctx().userEvent.click(trigger)
-				}
-				// Loading options can replace the whole select, and the click inside
-				// selectOptions can replace the select or the option it looked up.
-				// The deadline bounds only lookups and waits, never a started interaction.
-				let optionDeadline =
-					Date.now() + (actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout)
-				const findOption = async () => {
-					const option = await waitForTarget(
-						async () => {
-							const select = await elementFrom(locator, undefined, 'action')
-							invariant(select instanceof HTMLSelectElement, 'Expected a native select')
-							return withinElement(select).getByRole('option', { name: value })
-						},
-						undefined,
-						optionDeadline,
-					)
-					const select = option.closest('select')
-					invariant(option instanceof HTMLOptionElement && select, 'Expected a native option')
-					return { select, option }
-				}
-				// Repeat the interaction only for a replaced select or option. An
-				// unchanged pair may commit the value later, as a controlled field does.
-				const selectNative = async (): Promise<void> => {
-					const { select, option } = await findOption()
-					const started = Date.now()
-					await ctx().userEvent.selectOptions(select, option)
-					optionDeadline += Date.now() - started
-					const replaced = async (): Promise<boolean> => {
-						const live = await findOption()
-						if (live.option.selected) {
-							return false
-						}
-						if (live.select !== select || live.option !== option) {
-							return true
-						}
-						invariant(Date.now() < optionDeadline, 'Expected the option to stay selected')
-						await sleep(targetPollInterval)
-						return replaced()
-					}
-					if (await replaced()) {
-						invariant(Date.now() < optionDeadline, 'Option was replaced while selecting')
-						await sleep(targetPollInterval)
-						return selectNative()
-					}
-				}
-				await selectNative()
-				return
+			if (resolved.trigger instanceof HTMLSelectElement) {
+				return selectNativeOption(locator, resolved.trigger, value)
 			}
-			await ctx().userEvent.click(
-				await reachable(async () => {
-					trigger = await waitForTarget(locator, undefined, deadline)
-					return trigger
-				}, deadline),
-			)
-			// Options sit in a portalled listbox even inside I.within(...), and may
-			// render after the open: lazy mounting, a transition, or remote data.
-			// The trigger's aria-controls names the popup it opened, so an option
-			// in another open listbox is never chosen. Without it, the option must
-			// be unique in the document. One optionTimeout budget covers finding the
-			// option and waiting until it takes clicks.
-			const optionDeadline =
-				Date.now() + (actorOptions.optionTimeout ?? getConfig().asyncUtilTimeout)
-			await clickElement(() =>
-				reachable(
-					() =>
-						waitFor(
-							async () => {
-								try {
-									trigger = await elementFrom(locator, undefined, 'action')
-								} catch (error) {
-									// A modal popup can hide its original, still-connected
-									// trigger from role queries. Never reuse a detached one.
-									if (!trigger.isConnected || !isMissingElementError(error)) {
-										throw error
-									}
-								}
-								return popupOption(trigger, value)
-							},
-							{ timeout: Math.max(0, optionDeadline - Date.now()) },
-						),
-					optionDeadline,
-				),
-			)
+			return selectPopupOption(locator, value, resolved.deadline)
 		},
 		clear: async (locator: DefiniteLocator) => {
 			await editInput(locator, '', async (el, userEvent) => {
