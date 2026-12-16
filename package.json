@@ -62,7 +62,7 @@
 	},
 	"scripts": {
 		"build": "tsdown",
-		"typecheck": "tsc --noEmit",
+		"typecheck": "tsc --noEmit && tsc --noEmit -p conformance/scenarios/tsconfig.check.json && tsc --noEmit -p conformance/storybook/tsconfig.json",
 		"lint": "vp lint",
 		"lint:fallow": "fallow dead-code --fail-on-issues && fallow dupes --fail-on-issues && fallow health --complexity --fail-on-issues",
 		"format": "vp fmt --check",
@@ -75,7 +75,9 @@
 		"registry:build": "jsrepo build",
 		"publint": "publint",
 		"prepack": "tsdown",
-		"release": "changeset publish"
+		"release": "changeset publish",
+		"conformance:matrix": "node conformance/scenarios/scripts/matrix.ts",
+		"test:conformance": "tsdown && pnpm --filter \"./conformance/kits/*\" run typecheck && pnpm --filter \"./conformance/kits/*\" exec vitest run"
 	},
 	"devDependencies": {
 		"@arethetypeswrong/cli": "^0.18.5",
