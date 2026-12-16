@@ -149,8 +149,8 @@ actor operations before reaching for raw `userEvent` or DOM assertions:
 - field and state assertions: `seeInField`, `seeChecked`, `seeDisabled`,
   `seeFocused`, `seeAttribute`, and `seeNumberOfElements`;
 - interactions: `clear`, `selectOption`, `press`, `focus`, and `tab`. On a
-  native `<select>`, `selectOption` matches the option's visible label, not its
-  `value`. `fill` presses Tab after typing; when focus must stay in the field,
+  native `<select>`, `selectOption` matches the option's accessible name, not
+  its `value`. `fill` presses Tab after typing; when focus must stay in the field,
   use `I.clear` and then `userEvent.type`;
 - extraction: `grabTextFrom` and `grabTextFromAll`;
 - controlled resilience: `tryTo`, `retryTo`, and `hopeThat`.
@@ -203,9 +203,9 @@ Use locator modifiers deliberately:
   omitting it inside `I.within(...)` keeps the query in the active scope.
 - `locator.options(...)` supplies Testing Library query options.
 
-Locators search the whole document, including portals. Scope feature assertions
-to the region under test so global chrome and toasts do not produce false
-matches:
+By default, locators search the whole document, including portals. Scope
+feature assertions to the region under test so global chrome and toasts do not
+produce false matches:
 
 ```ts
 await I.within(role('main'), async () => {
