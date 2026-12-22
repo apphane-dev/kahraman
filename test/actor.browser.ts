@@ -1,6 +1,7 @@
-import { userEvent } from 'storybook/test'
+import { configure, getConfig, userEvent } from 'storybook/test'
 import { afterEach, expect, test, vi } from 'vitest'
 import { createActor, role, text, type ActorOptions } from '../src/index'
+import { configureDiagnostics } from '../src/preview'
 
 const canvasElement = document.createElement('div')
 const mount = (html: string, options: ActorOptions = {}) => {
@@ -249,6 +250,37 @@ test('tab moves focus forward and back', async () => {
 	await I.seeFocused(role('button', 'Save'))
 	await I.tab({ shift: true })
 	await I.seeFocused(role('button', 'Open'))
+})
+
+// Seen in: https://github.com/testing-library/testing-library-docs/blob/1f73e6ed196041116d5b924a375651c3c0344c5f/docs/dom-testing-library/api-configuration.mdx?plain=1#L168
+test('waits for the target with a custom element error', async () => {
+	const { getElementError } = getConfig()
+	configureDiagnostics({ getElementError: (message) => new Error(`Custom: ${message}`) })
+	try {
+		const I = mount('<button hidden>Save</button><button>Twin</button><button>Twin</button>')
+		setTimeout(() => {
+			canvasElement.querySelector('button')!.hidden = false
+		}, 25)
+		await I.click(role('button', 'Save'))
+		await I.seeNumberOfElements(role('dialog').all(), 0)
+		await expect(I.click(role('button', 'Twin'))).rejects.toThrow('Custom: Found multiple')
+	} finally {
+		configure({ getElementError })
+	}
+})
+
+// Seen in: https://github.com/testing-library/testing-library-docs/blob/1f73e6ed196041116d5b924a375651c3c0344c5f/docs/dom-testing-library/api-configuration.mdx?plain=1#L168
+test('an ambiguous match is not absent when a handler reuses its error', async () => {
+	const { getElementError } = getConfig()
+	const error = new Error('Custom')
+	configureDiagnostics({ getElementError: () => error })
+	try {
+		const I = mount('<button>Twin</button><button>Twin</button>')
+		await I.seeNumberOfElements(role('dialog').all(), 0)
+		await expect(I.seeNumberOfElements(role('button', 'Twin'), 0)).rejects.toThrow('Custom')
+	} finally {
+		configure({ getElementError })
+	}
 })
 
 // Seen in: https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers

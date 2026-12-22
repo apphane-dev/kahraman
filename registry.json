@@ -107,6 +107,15 @@
 							"meta": {}
 						},
 						{
+							"import": "./diagnostics",
+							"item": "preview",
+							"file": {
+								"type": "lib",
+								"path": "diagnostics.ts"
+							},
+							"meta": {}
+						},
+						{
 							"import": "./invariant",
 							"item": "actor",
 							"file": {
