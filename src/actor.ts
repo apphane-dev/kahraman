@@ -165,9 +165,13 @@ type ResolutionMode = 'normal' | 'action'
 
 // Inspired by codecept.js — see https://codecept.io/blog/codeceptjs-4/ for the
 // actor API this mirrors (selectOption, hopeThat soft assertions, retryTo, etc.)
-function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOptions): BaseActor {
+function createBase(
+	ctx: () => StoryContext,
+	track: Track,
+	actorOptions: ActorOptions,
+	softErrors: Error[],
+): BaseActor {
 	const scopeStack: HTMLElement[] = []
-	const softErrors: Error[] = []
 
 	// The story document's body, so overlays portalled out of the canvas are found.
 	function rootCanvas() {
@@ -732,6 +736,7 @@ export const createActor = (options: ActorOptions = {}): Actor => {
 		return _ctx
 	}
 
+	const softErrors: Error[] = []
 	const steps: Step[] = []
 	// Shared nesting counter for step indentation. Correct for the normal
 	// sequential-await flow (page-actor methods and scope callbacks nest their
@@ -802,10 +807,12 @@ export const createActor = (options: ActorOptions = {}): Actor => {
 		}
 
 	return makeActor(
-		createBase(ctx, track, options),
+		createBase(ctx, track, options, softErrors),
 		(context) => {
 			_ctx = context
 			steps.length = 0
+			// A story that stopped before noErrors() leaves its failures behind.
+			softErrors.length = 0
 			depth = 0
 		},
 		track,
