@@ -100,6 +100,24 @@ test('fills an input with literal keys and clears it on empty text', async () =>
 	expect(await I.grabValueFrom(name)).toBe('')
 })
 
+// Seen in: https://github.com/w3c/aria-practices/blob/cd214bd34a458293874367971d546c7c08c0e5d7/content/patterns/combobox/examples/js/combobox-autocomplete.js#L516-L522
+test('fill clicks the field once', async () => {
+	const I = mount('<input aria-label="Fruit">')
+	const clicked = vi.fn()
+	canvasElement.querySelector('input')!.onclick = clicked
+	await I.fill(role('textbox', 'Fruit'), 'Apple')
+	expect(clicked).toHaveBeenCalledTimes(1)
+})
+
+// Seen in: https://github.com/w3c/aria-practices/blob/cd214bd34a458293874367971d546c7c08c0e5d7/content/patterns/combobox/examples/js/combobox-autocomplete.js#L532
+test.each(['Apple', ''])('fill(%j) keeps focus with tab: false', async (value) => {
+	const I = mount('<input aria-label="Fruit" value="Pear"><button>Next</button>')
+	const fruit = role('textbox', 'Fruit')
+	await I.fill(fruit, value, { tab: false })
+	await I.seeInField(fruit, value)
+	expect(document.activeElement).toBe(await I.see(fruit))
+})
+
 // Seen in: https://github.com/microsoft/playwright/blob/bc164873ac80976fdef1f27fa9ca05a376ab712b/packages/playwright-core/src/server/dom.ts#L360-L365
 test('waits for the target to appear and clicks once', async () => {
 	const I = mount('<button hidden>Save</button>')

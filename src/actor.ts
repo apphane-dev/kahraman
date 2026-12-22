@@ -535,10 +535,12 @@ function createBase(
 			return String(el.value)
 		},
 		click,
-		fill: async (locator: DefiniteLocator, value: string) => {
+		fill: async (locator: DefiniteLocator, value: string, { tab = true }: FillOptions = {}) => {
 			if (value === '') {
 				await methods.clear(locator)
-				await ctx().userEvent.tab()
+				if (tab) {
+					await ctx().userEvent.tab()
+				}
 				return
 			}
 			// oxlint-disable-next-line no-shadow
@@ -547,11 +549,15 @@ function createBase(
 				const literal = textValue.replaceAll('{', '{{').replaceAll('[', '[[')
 				const keys = el instanceof HTMLTextAreaElement ? literal.replace(/\n/g, '{Enter}') : literal
 				await userEvent.type(el, keys, {
+					// editInput already clicked the field.
+					skipClick: true,
 					initialSelectionStart: 0,
 					initialSelectionEnd: el.value.length,
 				})
 			})
-			await userEvent.tab()
+			if (tab) {
+				await userEvent.tab()
+			}
 		},
 		selectOption: async (locator: DefiniteLocator, value: string | RegExp) => {
 			const resolved = await afterClickDelay(async () => {
@@ -599,6 +605,11 @@ function createBase(
 	return trackBaseMethods(methods, track)
 }
 
+export interface FillOptions {
+	/** Press Tab after typing, so the field loses focus. Defaults to true. */
+	tab?: boolean
+}
+
 export interface BaseActor {
 	resolveLocator(locator: AnyLocator): Promise<HTMLElement | HTMLElement[] | null>
 	see(locator: AnyLocator): Promise<HTMLElement>
@@ -618,7 +629,7 @@ export interface BaseActor {
 	grabTextFromAll(locator: ArrayLocator): Promise<string[]>
 	grabValueFrom(locator: DefiniteLocator): Promise<string>
 	click(locator: DefiniteLocator): Promise<void>
-	fill(locator: DefiniteLocator, value: string): Promise<void>
+	fill(locator: DefiniteLocator, value: string, options?: FillOptions): Promise<void>
 	selectOption(locator: DefiniteLocator, value: string | RegExp): Promise<void>
 	clear(locator: DefiniteLocator): Promise<void>
 	press(key: string): Promise<void>

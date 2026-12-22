@@ -263,7 +263,9 @@ to replace the selector or use `false` to disable filtering. A query's
 
 `fill` replaces the text of an `<input>` or `<textarea>` and presses Tab. It
 treats braces and brackets as text. Each line break in a textarea sends Enter.
-Use `clear` to empty either field without pressing Tab.
+Pass `{ tab: false }` to keep the focus, for example while suggestions are open:
+`I.fill(role('combobox', 'City'), 'Ank', { tab: false })`. Use `clear` to empty
+either field without pressing Tab.
 
 `selectOption` matches the accessible name of an option. On a native `<select>`
 it calls `userEvent.selectOptions`. Supply this method in custom test contexts.
