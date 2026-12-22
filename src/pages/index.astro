@@ -63,6 +63,14 @@ const modes = [
   ['.options(...)', 'query options', 'same variant'],
 ];
 
+const TESTS = `${GITHUB}/blob/v0.5.3/test/actor.browser.ts`;
+const patterns = [
+  ['Native select', "I.selectOption(role('combobox', 'Country'), 'Portugal')", 'L24'],
+  ['Custom listbox that loads its options', "I.selectOption(role('combobox', 'Country'), 'Portugal')", 'L44'],
+  ['Listbox beside another list with the same option', "I.selectOption(role('combobox', 'Country'), 'Portugal')", 'L116'],
+  ['Dialog in a portal', "I.see(role('dialog'))", 'L149'],
+];
+
 const tagline = "A fake DOM can't catch what a fake DOM can't render.";
 
 const faqs = [
@@ -77,6 +85,10 @@ const faqs = [
   {
     q: 'Which renderers are supported?',
     a: 'React, Vue, Svelte, Preact, web components, and plain HTML. kahraman reads only canvasElement and userEvent from story context, so any renderer that works with Storybook works here.',
+  },
+  {
+    q: 'Does it work with my UI kit?',
+    a: 'Role locators find controls by role and accessible name, whichever kit renders them. selectOption supports native selects and listboxes with options. Locators do not search inside shadow roots.',
   },
   {
     q: 'Why a real browser instead of jsdom?',
@@ -344,6 +356,36 @@ const faqSchema = {
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- UI PATTERNS -->
+      <section class="section" id="patterns">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">Works with your UI kit</span>
+            <h2 class="section-title">One step for each kind of widget.</h2>
+            <p class="section-lead">
+              Kits render the same widget in different ways. kahraman follows the ARIA
+              pattern, not the kit. Each row links to the browser test that checks it.
+              Controls inside shadow roots are not supported.
+            </p>
+          </div>
+          <table class="mode-table" data-reveal>
+            <caption>UI pattern → actor step</caption>
+            <thead>
+              <tr><th>pattern</th><th>step</th><th>checked by</th></tr>
+            </thead>
+            <tbody>
+              {patterns.map(([pattern, step, line]) => (
+                <tr>
+                  <td>{pattern}</td>
+                  <td><code>{step}</code></td>
+                  <td class="result"><a href={`${TESTS}#${line}`} aria-label={`Test: ${pattern}`}>test ↗</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
