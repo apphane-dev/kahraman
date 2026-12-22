@@ -5,7 +5,7 @@ import {
 	ELEMENT_ERROR_MAX_LENGTH,
 	filterRoleListing,
 	hasRoleListing,
-	markMissingElement,
+	recordElementError,
 } from './diagnostics'
 
 export {
@@ -71,7 +71,7 @@ export function configureDiagnostics(options: KahramanDiagnosticsOptions = {}): 
 	if (getElementError) {
 		configure({
 			getElementError: (message: string | null, container: Element) =>
-				markMissingElement(message, getElementError(message, container)),
+				recordElementError(message, getElementError(message, container)),
 		})
 		return
 	}

@@ -5,27 +5,25 @@
 /** Maximum length of a formatted element-error message before it is truncated. */
 export const ELEMENT_ERROR_MAX_LENGTH = 2000
 
-const missingElementErrors = new WeakSet<Error>()
+const reportsMissingElement = new WeakMap<Error, boolean>()
+
+const isMissingMessage = (message: string | null) => message?.startsWith('Unable to find') ?? false
 
 /**
- * Record that `error` reports a missing element, so the actor's waits work with
- * a custom `getElementError`, which may use any error name or message.
+ * Record whether `error` reports a missing element, so the actor's waits work
+ * with a custom `getElementError`, which may use any error name or message. A
+ * handler may return the same error for every query, so the last query counts.
  */
-export function markMissingElement(message: string | null, error: Error): Error {
-	if (message?.startsWith('Unable to find')) {
-		missingElementErrors.add(error)
-	} else {
-		// A handler may return the same error for every query.
-		missingElementErrors.delete(error)
-	}
+export function recordElementError(message: string | null, error: Error): Error {
+	reportsMissingElement.set(error, isMissingMessage(message))
 	return error
 }
 
 /** True when a query failed because nothing matched, not because too much did. */
 export const isMissingElementError = (error: unknown): boolean =>
 	error instanceof Error &&
-	(missingElementErrors.has(error) ||
-		(error.name === 'TestingLibraryElementError' && error.message.startsWith('Unable to find')))
+	(reportsMissingElement.get(error) ??
+		(error.name === 'TestingLibraryElementError' && isMissingMessage(error.message)))
 
 /** Marker that precedes Testing-Library's accessible-roles listing. */
 export const ROLE_LISTING_MARKER = 'Here are the accessible roles:'
