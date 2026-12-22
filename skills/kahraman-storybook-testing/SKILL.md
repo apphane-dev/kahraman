@@ -151,7 +151,7 @@ actor operations before reaching for raw `userEvent` or DOM assertions:
 - interactions: `clear`, `selectOption`, `press`, `focus`, and `tab`. On a
   native `<select>`, `selectOption` matches the option's accessible name, not
   its `value`. `fill` presses Tab after typing; when focus must stay in the field,
-  use `I.clear` and then `userEvent.type`;
+  pass `{ tab: false }`;
 - extraction: `grabTextFrom` and `grabTextFromAll`;
 - controlled resilience: `tryTo`, `retryTo`, and `hopeThat`.
 
