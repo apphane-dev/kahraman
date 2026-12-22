@@ -643,6 +643,8 @@ export interface BaseActor {
 		callback: (tryNumber: number) => MaybePromise<T>,
 		maxTries: number,
 		pollInterval?: number,
+		/** Shown in the step trace and the Interactions panel. */
+		description?: string,
 	): Promise<T>
 	hopeThat: HopeThat
 }
