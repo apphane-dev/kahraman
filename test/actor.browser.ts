@@ -112,6 +112,28 @@ test('waits for the target to appear and clicks once', async () => {
 	expect(clicked).toHaveBeenCalledTimes(1)
 })
 
+// Seen in: https://github.com/radix-ui/primitives/blob/a307688115e80c4a8177c70ea15a5172fbffdbc5/packages/react/tooltip/src/tooltip.tsx#L354
+test('hover moves the pointer over the target without a click', async () => {
+	const I = mount('<button>Help</button>')
+	const help = canvasElement.querySelector('button')!
+	const moved = vi.fn()
+	const clicked = vi.fn()
+	help.onpointermove = moved
+	help.onclick = clicked
+	await I.hover(role('button', 'Help'))
+	expect(moved).toHaveBeenCalled()
+	expect(clicked).not.toHaveBeenCalled()
+})
+
+// Seen in: https://github.com/tastejs/todomvc/blob/ff43b02e59dfa604386bb382034b2cd07c2bcd8a/examples/react/src/todo/components/item.jsx#L43
+test('doubleClick fires one dblclick', async () => {
+	const I = mount('<label>Buy milk</label>')
+	const edited = vi.fn()
+	canvasElement.querySelector('label')!.ondblclick = edited
+	await I.doubleClick(text('Buy milk'))
+	expect(edited).toHaveBeenCalledTimes(1)
+})
+
 // Seen in: https://github.com/radix-ui/primitives/blob/fd4aefc097cf1b2194cbe5743cd7f73a0560cd45/packages/react/select/src/select.tsx#L378
 test('only selects inside the controlled popup', async () => {
 	const I = mount(`<button role="combobox" aria-label="Country" aria-controls="choices"></button>

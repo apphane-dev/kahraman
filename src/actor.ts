@@ -579,6 +579,13 @@ function createBase(ctx: () => StoryContext, track: Track, actorOptions: ActorOp
 		tab: async (options?: { shift?: boolean }) => {
 			await ctx().userEvent.tab(options)
 		},
+		doubleClick: async (locator: DefiniteLocator) => {
+			const el = await afterClickDelay(() => clickTarget(locator, actionDeadline()))
+			await ctx().userEvent.dblClick(el)
+		},
+		hover: async (locator: DefiniteLocator) => {
+			await ctx().userEvent.hover(await clickTarget(locator, actionDeadline()))
+		},
 		scope,
 		within: scope,
 		say: async (message: string) => {
@@ -624,6 +631,8 @@ export interface BaseActor {
 	press(key: string): Promise<void>
 	focus(locator: DefiniteLocator): Promise<void>
 	tab(options?: { shift?: boolean }): Promise<void>
+	doubleClick(locator: DefiniteLocator): Promise<void>
+	hover(locator: DefiniteLocator): Promise<void>
 	scope<T>(locator: DefiniteLocator, callback: () => MaybePromise<T>): Promise<T>
 	within<T>(locator: DefiniteLocator, callback: () => MaybePromise<T>): Promise<T>
 	say(message: string): Promise<void>
@@ -701,9 +710,10 @@ export interface ActorOptions {
 	 */
 	optionTimeout?: number
 	/**
-	 * Milliseconds click, fill, clear, and selectOption's trigger wait for their
-	 * locator to match. Only a missing element is retried, and the action runs
-	 * once. 0 disables the wait. Defaults to Testing Library's asyncUtilTimeout.
+	 * Milliseconds click, doubleClick, hover, fill, clear, and selectOption's
+	 * trigger wait for their locator to match. Only a missing element is
+	 * retried, and the action runs once. 0 disables the wait. Defaults to
+	 * Testing Library's asyncUtilTimeout.
 	 */
 	actionTimeout?: number
 	/**

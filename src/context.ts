@@ -31,6 +31,8 @@ type UserEventInstance = ReturnType<typeof import('storybook/test').userEvent.se
 export interface UserEvent {
 	clear(...args: Parameters<UserEventInstance['clear']>): Promise<unknown>
 	click(...args: Parameters<UserEventInstance['click']>): Promise<unknown>
+	dblClick(...args: Parameters<UserEventInstance['dblClick']>): Promise<unknown>
+	hover(...args: Parameters<UserEventInstance['hover']>): Promise<unknown>
 	keyboard(...args: Parameters<UserEventInstance['keyboard']>): Promise<unknown>
 	selectOptions(...args: Parameters<UserEventInstance['selectOptions']>): Promise<unknown>
 	tab(...args: Parameters<UserEventInstance['tab']>): Promise<unknown>
