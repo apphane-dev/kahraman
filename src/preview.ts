@@ -5,6 +5,7 @@ import {
 	ELEMENT_ERROR_MAX_LENGTH,
 	filterRoleListing,
 	hasRoleListing,
+	recordElementError,
 } from './diagnostics'
 
 export {
@@ -66,8 +67,12 @@ export function buildElementError(
  * instead of adding the `/preview` annotation.
  */
 export function configureDiagnostics(options: KahramanDiagnosticsOptions = {}): void {
-	if (options.getElementError) {
-		configure({ getElementError: options.getElementError })
+	const { getElementError } = options
+	if (getElementError) {
+		configure({
+			getElementError: (message: string | null, container: Element) =>
+				recordElementError(message, getElementError(message, container)),
+		})
 		return
 	}
 	configure({

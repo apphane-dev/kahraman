@@ -6,7 +6,7 @@ import kahraman, { button, createActor, heading, invariant, link, role, text } f
 import annotations from '../src/preview'
 import type { KahramanParameters } from '../src/preview'
 
-const customElementError = (message: string | null) => new Error(message ?? 'Custom error')
+const customError = new Error('Custom error')
 
 let originalConfig: ReturnType<typeof getConfig>
 
@@ -39,11 +39,12 @@ test('the registered hook uses per-story diagnostics and resets to defaults', ()
 	const addon = kahraman()
 
 	expect(addon.beforeEach).toBe(annotations.beforeEach)
-	annotations.beforeEach({ parameters: { kahraman: { getElementError: customElementError } } })
-	expect(getConfig().getElementError).toBe(customElementError)
+	annotations.beforeEach({ parameters: { kahraman: { getElementError: () => customError } } })
+	const handler = getConfig().getElementError
+	expect(handler('Unable to find it', {} as Element)).toBe(customError)
 
 	annotations.beforeEach({ parameters: {} })
-	expect(getConfig().getElementError).not.toBe(customElementError)
+	expect(getConfig().getElementError).not.toBe(handler)
 })
 
 test('the legacy annotation and named actor exports remain available', () => {

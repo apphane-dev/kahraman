@@ -3,6 +3,7 @@ import type { StoryContext, UserEvent } from './context'
 
 import { expect, getConfig, waitFor, within as withinElement } from 'storybook/test'
 
+import { isMissingElementError } from './diagnostics'
 import { invariant } from './invariant'
 import { createErrorAugmenter, stepLabel, type Step } from './steps'
 
@@ -42,11 +43,6 @@ export interface HopeThat {
 const toError = (error: unknown) => (error instanceof Error ? error : new Error(String(error)))
 
 const sleep = (ms: number) => new Promise((resolve) => globalThis.setTimeout(resolve, ms))
-
-const isMissingElementError = (error: unknown) =>
-	error instanceof Error &&
-	error.name === 'TestingLibraryElementError' &&
-	error.message.startsWith('Unable to find')
 
 // Testing Library's waitFor polls at the same interval.
 const targetPollInterval = 50
