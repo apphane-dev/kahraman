@@ -406,7 +406,8 @@ the context has no `step` and the actor skips step reporting.
 When an actor call fails, kahraman adds two things to the error:
 
 - **Step trace.** The message ends with the last 15 actor calls, marked `✔` or
-  `✖`, with locator labels such as `✖ I.see(heading "Welcome")`.
+  `✖`, with locator labels such as `✖ I.see(heading "Welcome")`. `▶` marks a
+  page-actor method or scope that was still running when a step inside it failed.
 - **Retargeted stack.** The stack starts at _your_ story or page-actor call
   site. kahraman finds its own frames relative to its module URL, so this works
   whether you install or vendor it.
