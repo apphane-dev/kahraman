@@ -34,8 +34,9 @@ describe('formatStepArgument', () => {
 		expect(formatStepArgument('seeAttribute', undefined, 2)).toBe('undefined')
 	})
 
-	test('names the tab direction but hides other objects', () => {
+	test('names the tab and fill options but hides other objects', () => {
 		expect(formatStepArgument('tab', { shift: true }, 0)).toBe('{ shift: true }')
+		expect(formatStepArgument('fill', { tab: false }, 2)).toBe('{ tab: false }')
 		expect(formatStepArgument('login', { password: 'hunter2' }, 0)).toBe('[object Object]')
 	})
 })

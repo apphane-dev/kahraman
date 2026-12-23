@@ -34,6 +34,9 @@ export const formatStepArgument = (name: string, argument: unknown, index: numbe
 	if (name === 'tab' && typeof argument === 'object' && argument !== null) {
 		return `{ shift: ${String((argument as { shift?: unknown }).shift === true)} }`
 	}
+	if (name === 'fill' && typeof argument === 'object' && argument !== null) {
+		return `{ tab: ${String((argument as { tab?: unknown }).tab !== false)} }`
+	}
 	return String(argument)
 }
 
