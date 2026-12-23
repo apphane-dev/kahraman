@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
 	test: {
-		include: ['test/*.browser.ts'],
+		include: ['test/*.browser.ts', 'test/*.browser.tsx'],
 		browser: {
 			enabled: true,
 			headless: true,
