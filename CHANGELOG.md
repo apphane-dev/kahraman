@@ -1,5 +1,22 @@
 # kahraman
 
+## 0.6.0
+
+### Minor Changes
+
+- c599cf6: `I.fill(locator, value, { tab: false })` leaves the focus in the field. Without the option, `fill` still presses Tab.
+- e3cd328: `I.hover(locator)` and `I.doubleClick(locator)` wait for their target like `click` and appear in the step trace.
+  
+  **Breaking (types):** `UserEvent` requires `hover` and `dblClick`. Storybook contexts and `userEvent.setup()` already have them. A hand-built `userEvent` object must add both.
+- 666a3db: `I.retryTo` takes a description as its fourth argument. The step trace shows `I.retryTo(…, 3, 200, "export is ready")`.
+
+### Patch Changes
+
+- d96ded9: Actions wait for a missing target when `parameters.kahraman.getElementError` returns a custom error. They failed at once, and `I.seeNumberOfElements(locator, 0)` failed on an absent element.
+- c599cf6: `I.fill` clicks the field once. It used to click twice, which closed a popup that toggles on click.
+- a2d97b2: `I.init` clears unreported `I.hopeThat` failures when a new story context object arrives. Composed play functions that share a context keep their failures until `I.hopeThat.noErrors()` reports them.
+- 60e22c5: The step trace marks a call that was still running when an inner step failed with `▶`. It showed a failed page-actor method as `✔`.
+
 ## 0.5.3
 
 ### Patch Changes
