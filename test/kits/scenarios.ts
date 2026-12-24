@@ -59,10 +59,11 @@ export const scenarios = {
 		await I.click(button(c.close))
 		await I.waitExit(role('dialog'))
 	},
-	menu: async (I) => {
+	menu: async (I: BaseActor, clickLabel = false) => {
 		const c = contract.menu
 		await I.click(button(c.trigger))
-		await I.click(role('menuitem', c.choice))
+		const item = role('menuitem', c.choice)
+		await I.click(clickLabel ? text(c.choice).within(item) : item)
 		await I.see(text(c.outcome))
 	},
 	tabs: async (I) => {
@@ -103,7 +104,7 @@ export async function runPage(I: BaseActor, cases: readonly Control<unknown>[]) 
 	}
 }
 
-interface Fixtures<T> {
+export interface Fixtures<T> {
 	ButtonFixture: T
 	ButtonDisabledFixture: T
 	TextboxFixture: T
@@ -120,7 +121,7 @@ interface Fixtures<T> {
 
 export function controls<T>(
 	kit: Fixtures<T>,
-	pattern: { checkboxSwitch?: boolean; buttonSelect?: boolean } = {},
+	pattern: { checkboxSwitch?: boolean; buttonSelect?: boolean; menuItemLabel?: boolean } = {},
 ) {
 	const cases: Control<T>[] = [
 		['button', kit.ButtonFixture, scenarios.button],
@@ -136,7 +137,7 @@ export function controls<T>(
 	cases.push(
 		['combobox', kit.ComboboxFixture, pattern.buttonSelect ? buttonSelect : scenarios.combobox],
 		['dialog', kit.DialogFixture, scenarios.dialog],
-		['menu', kit.MenuFixture, scenarios.menu],
+		['menu', kit.MenuFixture, (I) => scenarios.menu(I, pattern.menuItemLabel)],
 		['tabs', kit.TabsFixture, scenarios.tabs],
 		['status', kit.StatusFixture, scenarios.status],
 	)

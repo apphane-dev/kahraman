@@ -573,9 +573,12 @@ configuration against the real Storybook APIs, and CI runs it against
 Storybook 9, 10, and 11.
 
 Run `pnpm exec playwright install chromium` and `pnpm run test:browser` to test actor interactions.
-The suite runs Ark UI, MUI, React Aria, shadcn/ui, Vuetify and Web Awesome in Chromium.
+The suite runs Ark UI, Mantine, MUI, PrimeVue, React Aria, shadcn/ui, Vuetify and Web Awesome in Chromium.
 It tests each control alone and on a page with the other controls. The scenarios cover buttons,
 text fields, toggles, selects, dialogs, menus, tabs and status messages.
+
+PrimeVue handles menu clicks on the label inside the menu item. The test uses
+`I.click(text('Archive').within(role('menuitem', 'Archive')))`.
 
 Web Awesome exposes its tabs and native select to document queries. Ten tests check which
 controls stay inside shadow roots. Passing these tests confirms the lookup limit.
