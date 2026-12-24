@@ -4,7 +4,7 @@
 
 export type Step = {
 	label: string
-	status: 'pass' | 'fail'
+	status: 'running' | 'pass' | 'fail'
 	/** Nesting level: 0 for top-level calls, +1 inside a page-actor method or scope callback. */
 	depth?: number
 }
@@ -40,6 +40,8 @@ export const formatStepArgument = (name: string, argument: unknown, index: numbe
 /** Build a codecept-style step label, e.g. `I.see(heading "Save")`. */
 export const stepLabel = (name: string, args: unknown[]): string =>
 	`I.${name}(${args.map((argument, index) => formatStepArgument(name, argument, index)).join(', ')})`
+
+const stepMarks = { running: '▶', pass: '✔', fail: '✖' } satisfies Record<Step['status'], string>
 
 const isStackFrame = (line: string) => /^\s+at /.test(line)
 
@@ -107,7 +109,7 @@ export const createErrorAugmenter =
 			.slice(-15)
 			.map(
 				(step) =>
-					`  ${'  '.repeat(Math.max(0, step.depth ?? 0))}${step.status === 'pass' ? '✔' : '✖'} ${step.label}`,
+					`  ${'  '.repeat(Math.max(0, step.depth ?? 0))}${stepMarks[step.status]} ${step.label}`,
 			)
 			.join('\n')}`
 	}

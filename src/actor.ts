@@ -752,7 +752,7 @@ export const createActor = (options: ActorOptions = {}): Actor => {
 		async (...args) => {
 			const step = {
 				label: stepLabel(name, args),
-				status: 'pass' as Step['status'],
+				status: 'running' as Step['status'],
 				// Clamp so a reset mid-flight (see `invoke`) never yields a negative
 				// indent, which would make `'  '.repeat` throw.
 				depth: Math.max(0, depth),
