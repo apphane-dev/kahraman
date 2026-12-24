@@ -148,7 +148,7 @@ actor operations before reaching for raw `userEvent` or DOM assertions:
 
 - field and state assertions: `seeInField`, `seeChecked`, `seeDisabled`,
   `seeFocused`, `seeAttribute`, and `seeNumberOfElements`;
-- interactions: `clear`, `selectOption`, `press`, `focus`, and `tab`. On a
+- interactions: `doubleClick`, `hover`, `clear`, `selectOption`, `press`, `focus`, and `tab`. On a
   native `<select>`, `selectOption` matches the option's accessible name, not
   its `value`. `fill` presses Tab after typing; when focus must stay in the field,
   pass `{ tab: false }`;
@@ -159,8 +159,7 @@ Use `tryTo` only for genuinely optional behavior, not to turn a required outcome
 into a silent branch. Use `hopeThat` when several independent assertions should
 be reported together, and finish with `I.hopeThat.noErrors()` so collected
 failures cannot pass unnoticed. Raw Storybook/browser APIs remain appropriate
-for capabilities the actor does not model, such as hover, double click,
-history, geometry, or screenshots.
+for capabilities the actor does not model, such as history, geometry, or screenshots.
 
 ## Build reusable page vocabulary with actor extensions
 
