@@ -136,12 +136,62 @@ test('searches every popup that aria-controls names', async () => {
 	expect(clicked).toHaveBeenCalledTimes(1)
 })
 
+// Seen in: https://github.com/mui/material-ui/blob/d217bc12804529f21507ff2b24974f59ae123f18/packages/mui-material/src/Modal/ModalManager.ts#L120
+test('selects from a modal popup that hides its trigger', async () => {
+	const I =
+		mount(`<div><button role="combobox" aria-label="Country" aria-controls="choices"></button>
+		<button role="option">Portugal</button></div>
+		<div id="choices" role="listbox" hidden><button role="option">Portugal</button></div>`)
+	const page = canvasElement.querySelector('div')!
+	const popup = canvasElement.querySelector<HTMLElement>('#choices')!
+	const clicked = vi.fn()
+	popup.onclick = clicked
+	page.onclick = () => {
+		page.ariaHidden = 'true'
+		popup.hidden = false
+	}
+	await I.selectOption(country, 'Portugal')
+	expect(clicked).toHaveBeenCalledTimes(1)
+})
+
+// Seen in: https://github.com/radix-ui/primitives/blob/fd4aefc097cf1b2194cbe5743cd7f73a0560cd45/packages/react/portal/src/portal.tsx#L42-L49
+test('waits for the controlled popup instead of using another listbox', async () => {
+	const I = mount(`<button role="combobox" aria-label="Country" aria-controls="choices"></button>
+		<div role="listbox"><button role="option">Portugal</button></div>`)
+	const wrong = vi.fn()
+	const right = vi.fn()
+	canvasElement.querySelector<HTMLElement>('[role=listbox]')!.onclick = wrong
+	canvasElement.querySelector<HTMLElement>('[role=combobox]')!.onclick = () => {
+		setTimeout(() => {
+			const popup = document.createElement('div')
+			popup.id = 'choices'
+			popup.innerHTML = '<button role="option">Portugal</button>'
+			popup.onclick = right
+			canvasElement.append(popup)
+		}, 30)
+	}
+	await I.selectOption(country, 'Portugal')
+	expect(right).toHaveBeenCalledTimes(1)
+	expect(wrong).not.toHaveBeenCalled()
+})
+
 // Seen in: https://github.com/radix-ui/primitives/blob/fd4aefc097cf1b2194cbe5743cd7f73a0560cd45/packages/react/select/src/select.tsx#L475
 test('clicks the parent when the browser hit test reaches it', async () => {
 	const I = mount('<label><span style="pointer-events:none" role="button">Open</span></label>')
 	const clicked = vi.fn()
 	canvasElement.querySelector('label')!.onclick = clicked
 	await I.click(role('button', 'Open'))
+	expect(clicked).toHaveBeenCalledTimes(1)
+})
+
+// Seen in: https://github.com/vuetifyjs/vuetify/blob/a0decb7541c7223d28e3acc33b67908f16a948e4/packages/vuetify/src/components/transitions/dialog-transition.tsx#L31-L75
+test('waits until an opening dialog accepts clicks', async () => {
+	const I = mount('<div role="dialog" style="pointer-events:none"><button>Close</button></div>')
+	const dialog = canvasElement.querySelector<HTMLElement>('[role=dialog]')!
+	const clicked = vi.fn()
+	dialog.onclick = clicked
+	setTimeout(() => dialog.style.removeProperty('pointer-events'), 30)
+	await I.click(role('button', 'Close'))
 	expect(clicked).toHaveBeenCalledTimes(1)
 })
 
