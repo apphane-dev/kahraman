@@ -54,7 +54,7 @@ export const scenarios = {
 	dialog: async (I) => {
 		const c = contract.dialog
 		await I.click(button(c.trigger))
-		await I.see(role('dialog', c.title))
+		await I.see(role('dialog', c.title).wait())
 		await I.see(text(c.content))
 		await I.click(button(c.close))
 		await I.waitExit(role('dialog'))
