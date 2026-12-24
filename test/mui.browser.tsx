@@ -7,12 +7,12 @@ import { role } from '../src/index'
 
 const cases = controls<ComponentType>(kit)
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/mui/src/fixtures.tsx
+// Seen in: https://github.com/mui/material-ui/blob/d217bc12804529f21507ff2b24974f59ae123f18/packages/mui-material/src/Modal/ModalManager.ts#L120
 test.each(cases)('mui %s', async (_, Fixture, check) => {
 	await check(render(<Fixture />))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/mui/src/fixtures.tsx
+// Seen in: https://github.com/mui/material-ui/blob/d217bc12804529f21507ff2b24974f59ae123f18/packages/mui-material/src/Modal/ModalManager.ts#L120
 test('mui controls on one page', async () => {
 	await renderPage(cases)
 })

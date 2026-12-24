@@ -25,7 +25,7 @@ const TextIgnore = () => (
 	</div>
 )
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/text-ignore.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/queries/text.ts
 test('the default excludes user sb-wrapper elements and descendants too', async () => {
 	const ctx = renderContext(<TextIgnore />)
 	const I = actor(ctx)
@@ -35,7 +35,7 @@ test('the default excludes user sb-wrapper elements and descendants too', async 
 	await I.see(text('Custom chrome child'))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/text-ignore.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/queries/text.ts
 test('a factory selector replaces the default in every text query mode', async () => {
 	const ctx = renderContext(<TextIgnore />)
 	const I = actor(ctx, { textIgnore: customIgnore })
@@ -54,7 +54,7 @@ test('a factory selector replaces the default in every text query mode', async (
 	await I.see(button('Role match'))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/text-ignore.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/queries/text.ts
 test('false and an empty selector disable text filtering', async () => {
 	const ctx = renderContext(<TextIgnore />)
 	const check = async (textIgnore: ActorOptions['textIgnore']) => {
@@ -68,7 +68,7 @@ test('false and an empty selector disable text filtering', async () => {
 	await check('')
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/text-ignore.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/queries/text.ts
 test('query ignore wins over the factory without changing later queries', async () => {
 	const ctx = renderContext(<TextIgnore />)
 	const I = actor(ctx, { textIgnore: customIgnore })
@@ -80,7 +80,7 @@ test('query ignore wins over the factory without changing later queries', async 
 	await I.see(text('User wrapper child'))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/text-ignore.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/queries/text.ts
 test('one locator can be shared by actors with different defaults', async () => {
 	const ctx = renderContext(<TextIgnore />)
 	const defaults = actor(ctx)
@@ -95,7 +95,7 @@ test('one locator can be shared by actors with different defaults', async () => 
 	await expect(await custom.see(shared)).toBe(customElement)
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/text-ignore.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/queries/text.ts
 test('factory defaults survive actor and locator scoping and extension', async () => {
 	const ctx = renderContext(<TextIgnore />)
 	const I = actor(ctx, { textIgnore: customIgnore }).extend((base) => ({
@@ -109,7 +109,7 @@ test('factory defaults survive actor and locator scoping and extension', async (
 	await I.dontSee(text('Custom chrome child').within(ctx.canvasElement))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/text-ignore.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/queries/text.ts
 test('custom locator callbacks receive the same text defaults', async () => {
 	const ctx = renderContext(<TextIgnore />)
 	const I = actor(ctx, { textIgnore: customIgnore })
@@ -121,7 +121,7 @@ test('custom locator callbacks receive the same text defaults', async () => {
 	await I.seeNumberOfElements((canvas) => canvas.findAllByText('Shared text'), 1)
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/text-ignore.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/queries/text.ts
 test('direct locator calls keep the supplied canvas defaults', async () => {
 	const ctx = renderContext(<TextIgnore />)
 	const I = actor(ctx, { textIgnore: customIgnore })

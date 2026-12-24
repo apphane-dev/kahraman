@@ -54,7 +54,7 @@ const RemoteCountries = () => {
 const trigger = button(new RegExp(contract.combobox.label))
 const { choice } = contract.combobox
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-option.stories.tsx
+// Seen in: https://github.com/JedWatson/react-select/blob/4b6948078684bee394e09dd8e7cdc2d7f89e0fad/packages/react-select/src/useAsync.ts#L166
 test('selectOption waits for options that load after opening', async () => {
 	const context = renderContext(<RemoteCountries />)
 	const I = actor(context)
@@ -62,7 +62,7 @@ test('selectOption waits for options that load after opening', async () => {
 	await I.see(text(choice).within(trigger))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-option.stories.tsx
+// Seen in: https://github.com/JedWatson/react-select/blob/4b6948078684bee394e09dd8e7cdc2d7f89e0fad/packages/react-select/src/useAsync.ts#L166
 test('optionTimeout shortens the wait', async () => {
 	const context = renderContext(<RemoteCountries />)
 	const I = actor(context, { optionTimeout: 50 })
@@ -71,7 +71,7 @@ test('optionTimeout shortens the wait', async () => {
 	)
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-option.stories.tsx
+// Seen in: https://github.com/JedWatson/react-select/blob/4b6948078684bee394e09dd8e7cdc2d7f89e0fad/packages/react-select/src/useAsync.ts#L166
 test('optionTimeout outlasts a shorter global wait', async () => {
 	const context = renderContext(<RemoteCountries />)
 	const { asyncUtilTimeout } = getConfig()
@@ -95,7 +95,7 @@ const TwoListboxes = () => (
 	</>
 )
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-option.stories.tsx
+// Seen in: https://www.w3.org/TR/wai-aria-1.2/#aria-controls
 test('selectOption picks from the popup its trigger controls', async () => {
 	const context = renderContext(<TwoListboxes />)
 	const I = actor(context)
@@ -189,7 +189,7 @@ const RemountedTrigger = ({ delay = 0 }: { delay?: number }) => {
 	)
 }
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-option.stories.tsx
+// Seen in: https://www.w3.org/TR/wai-aria-1.2/#aria-controls
 test('selectOption follows the replacement trigger across repeated opens', async () => {
 	const context = renderContext(<RemountedTrigger />)
 	const I = actor(context)
@@ -202,7 +202,7 @@ test('selectOption follows the replacement trigger across repeated opens', async
 	await I.see(text('Other listbox clicks 0'))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-option.stories.tsx
+// Seen in: https://github.com/radix-ui/primitives/blob/fd4aefc097cf1b2194cbe5743cd7f73a0560cd45/packages/react/portal/src/portal.tsx#L42-L49
 test('an unmounted controlled popup never falls back to another listbox', async () => {
 	const context = renderContext(<RemountedTrigger delay={250} />)
 	const I = actor(context)
@@ -252,7 +252,7 @@ const SlowPopup = () => {
 	)
 }
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-option.stories.tsx
+// Seen in: https://github.com/vuetifyjs/vuetify/blob/a0decb7541c7223d28e3acc33b67908f16a948e4/packages/vuetify/src/components/transitions/dialog-transition.tsx
 test('optionTimeout covers an option that takes clicks late', async () => {
 	const context = renderContext(<SlowPopup />)
 	const I = actor(context, { actionTimeout: 50, optionTimeout: 2000 })

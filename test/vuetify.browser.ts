@@ -24,12 +24,12 @@ function render(component: Component) {
 
 const cases = controls<Component>(kit, { checkboxSwitch: true })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/vuetify/src/fixtures.ts
+// Seen in: https://github.com/vuetifyjs/vuetify/blob/a0decb7541c7223d28e3acc33b67908f16a948e4/packages/vuetify/src/components/transitions/dialog-transition.tsx
 test.each(cases)('vuetify %s', async (_, Fixture, check) => {
 	await check(render(Fixture))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/vuetify/src/fixtures.ts
+// Seen in: https://github.com/vuetifyjs/vuetify/blob/a0decb7541c7223d28e3acc33b67908f16a948e4/packages/vuetify/src/components/transitions/dialog-transition.tsx
 test('vuetify controls on one page', async () => {
 	const I = render(kit.PageFixture)
 	let dialogsAtMenuClick: number | undefined
@@ -45,7 +45,7 @@ test('vuetify controls on one page', async () => {
 	expect(dialogsAtMenuClick).toBe(0)
 })
 
-// Seen in: https://github.com/vuetifyjs/vuetify/blob/a0decb7541c7223d28e3acc33b67908f16a948e4/packages/vuetify/src/components/transitions/dialog-transition.ts#L31-L75
+// Seen in: https://github.com/vuetifyjs/vuetify/blob/a0decb7541c7223d28e3acc33b67908f16a948e4/packages/vuetify/src/components/transitions/dialog-transition.tsx#L31-L75
 test('Cancel waits for the Vuetify enter animation', async () => {
 	const I = render(kit.DialogFixture)
 	const animate = Element.prototype.animate
@@ -87,7 +87,7 @@ test('Cancel waits for the Vuetify enter animation', async () => {
 	}
 })
 
-// Seen in: https://github.com/vuetifyjs/vuetify/blob/a0decb7541c7223d28e3acc33b67908f16a948e4/packages/vuetify/src/components/transitions/dialog-transition.ts#L31-L75
+// Seen in: https://github.com/vuetifyjs/vuetify/blob/a0decb7541c7223d28e3acc33b67908f16a948e4/packages/vuetify/src/components/transitions/dialog-transition.tsx#L31-L75
 test('Cancel closes the dialog after the transition finishes', async () => {
 	const I = render(kit.DialogFixture)
 	await I.click(button('Delete account'))

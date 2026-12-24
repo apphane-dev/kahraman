@@ -36,7 +36,7 @@ const PassThroughCombobox = () => {
 	)
 }
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/pointer-events.stories.tsx
+// Seen in: https://github.com/radix-ui/primitives/blob/fd4aefc097cf1b2194cbe5743cd7f73a0560cd45/packages/react/select/src/select.tsx#L475
 test('selectOption clicks the field under the input', async () => {
 	const context = renderContext(<PassThroughCombobox />)
 	const I = actor(context)
@@ -63,7 +63,7 @@ const BlockedContainer = ({ permanent = false }: { permanent?: boolean }) => {
 	)
 }
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/pointer-events.stories.tsx
+// Seen in: https://github.com/vuetifyjs/vuetify/blob/a0decb7541c7223d28e3acc33b67908f16a948e4/packages/vuetify/src/components/transitions/dialog-transition.tsx
 test('click waits while the container turns pointer events off', async () => {
 	const context = renderContext(<BlockedContainer />)
 	const I = actor(context)
@@ -72,7 +72,7 @@ test('click waits while the container turns pointer events off', async () => {
 	await I.see(text('Clicked 1'))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/pointer-events.stories.tsx
+// Seen in: https://github.com/testing-library/user-event/blob/main/src/utils/pointer/cssPointerEvents.ts
 test('click fails on a target a user cannot reach', async () => {
 	const context = renderContext(<BlockedContainer permanent />)
 	const I = actor(context, { actionTimeout: 100 })
@@ -112,7 +112,7 @@ const CoveredField = () => {
 	)
 }
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/pointer-events.stories.tsx
+// Seen in: https://drafts.csswg.org/cssom-view/#dom-document-elementfrompoint
 test('click never redirects through an overlapping control', async () => {
 	const context = renderContext(<CoveredField />)
 	const I = actor(context, { actionTimeout: 100 })
@@ -152,7 +152,7 @@ const OffsetField = () => {
 	)
 }
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/pointer-events.stories.tsx
+// Seen in: https://drafts.csswg.org/cssom-view/#dom-document-elementfrompoint
 test('fallback hit testing uses the original target, not the parent center', async () => {
 	const context = renderContext(<OffsetField />)
 	const I = actor(context)

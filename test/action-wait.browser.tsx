@@ -34,7 +34,7 @@ const Overlay = () => {
 const flash = button('Flash overlay')
 const target = button('Target')
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/action-wait.stories.tsx
+// Seen in: https://github.com/mui/material-ui/blob/d217bc12804529f21507ff2b24974f59ae123f18/packages/mui-material/src/Modal/ModalManager.ts#L120
 test('click waits for the target and clicks once', async () => {
 	const context = renderContext(<Overlay />)
 	const I = actor(context)
@@ -43,7 +43,7 @@ test('click waits for the target and clicks once', async () => {
 	await I.see(text('Clicked 1'))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/action-wait.stories.tsx
+// Seen in: https://github.com/mui/material-ui/blob/d217bc12804529f21507ff2b24974f59ae123f18/packages/mui-material/src/Modal/ModalManager.ts#L120
 test('fill waits for the target', async () => {
 	const context = renderContext(<Overlay />)
 	const I = actor(context)
@@ -53,7 +53,7 @@ test('fill waits for the target', async () => {
 	await I.seeInField(note, 'Ready')
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/action-wait.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/wait-for.js
 test('actionTimeout 0 disables the wait', async () => {
 	const context = renderContext(<Overlay />)
 	const I = actor(context, { actionTimeout: 0 })
@@ -63,7 +63,7 @@ test('actionTimeout 0 disables the wait', async () => {
 	)
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/action-wait.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/query-helpers.ts
 test('an ambiguous locator fails without waiting', async () => {
 	const context = renderContext(<Overlay />)
 	const I = actor(context, { actionTimeout: 5000 })
@@ -72,7 +72,7 @@ test('an ambiguous locator fails without waiting', async () => {
 	expect(performance.now() - start).toBeLessThan(1000)
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/action-wait.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/wait-for.js
 test('a waiting action locator respects actionTimeout 0', async () => {
 	const context = renderContext(<Overlay />)
 	const I = actor(context, { actionTimeout: 0 })
@@ -80,7 +80,7 @@ test('a waiting action locator respects actionTimeout 0', async () => {
 	await expect(I.click(target.wait())).rejects.toThrow('Unable to find')
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/action-wait.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/get-queries-for-element.js
 test('a waiting scope respects actionTimeout 0', async () => {
 	const context = renderContext(<Overlay />)
 	const I = actor(context, { actionTimeout: 0 })
@@ -90,7 +90,7 @@ test('a waiting scope respects actionTimeout 0', async () => {
 	)
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/action-wait.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/wait-for.js
 test('a missing waiting locator cannot add a Testing Library timeout', async () => {
 	const context = renderContext(<Overlay />)
 	const I = actor(context, { actionTimeout: 25 })
@@ -99,7 +99,7 @@ test('a missing waiting locator cannot add a Testing Library timeout', async () 
 	expect(performance.now() - start).toBeLessThan(500)
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/action-wait.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/query-helpers.ts
 test('a waiting locator cannot wait for an ambiguity to disappear', async () => {
 	const context = renderContext(<Overlay />)
 	const I = actor(context)
@@ -114,7 +114,7 @@ test('a waiting locator cannot wait for an ambiguity to disappear', async () => 
 	}
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/action-wait.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/wait-for.js
 test('see still honors an explicitly waiting locator', async () => {
 	const context = renderContext(<Overlay />)
 	const I = actor(context, { actionTimeout: 0 })
@@ -122,7 +122,7 @@ test('see still honors an explicitly waiting locator', async () => {
 	await I.see(target.wait())
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/action-wait.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/wait-for.js
 test('a waiting text locator also respects the action budget', async () => {
 	const context = renderContext(<Overlay />)
 	const I = actor(context, { actionTimeout: 25 })

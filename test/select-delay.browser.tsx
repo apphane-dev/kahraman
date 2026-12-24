@@ -58,7 +58,7 @@ const ReplacedTrigger = ({ native = false }: { native?: boolean }) => {
 	)
 }
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-delay.stories.tsx
+// Seen in: https://react.dev/learn/preserving-and-resetting-state#resetting-a-form-with-a-key
 test.each([true, false])(
 	'selectOption resolves a replacement after clickDelay (native=%s)',
 	async (native) => {
@@ -106,13 +106,13 @@ async function loadNative(optionTimeout?: number) {
 	await context.userEvent.click(context.canvas.getByRole('button', { name: 'Load native options' }))
 	return I
 }
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-delay.stories.tsx
+// Seen in: https://github.com/django/django/blob/976cd713ffcff77d5b51a445c52d17818ff56b6e/django/contrib/admin/static/admin/js/admin/RelatedObjectLookups.js#L160-L170
 test('native options can load after selectOption starts', async () => {
 	const I = await loadNative()
 	await I.selectOption(role('combobox', 'Remote country'), 'Portugal')
 	await I.see(text('Native choice Portugal'))
 })
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-delay.stories.tsx
+// Seen in: https://github.com/django/django/blob/976cd713ffcff77d5b51a445c52d17818ff56b6e/django/contrib/admin/static/admin/js/admin/RelatedObjectLookups.js#L160-L170
 test('native option lookup respects a shorter optionTimeout', async () => {
 	const I = await loadNative(25)
 	await expect(I.selectOption(role('combobox', 'Remote country'), 'Portugal')).rejects.toThrow(
@@ -120,7 +120,7 @@ test('native option lookup respects a shorter optionTimeout', async () => {
 	)
 	await I.seeInField(role('combobox', 'Remote country'), 'none')
 })
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-delay.stories.tsx
+// Seen in: https://github.com/django/django/blob/976cd713ffcff77d5b51a445c52d17818ff56b6e/django/contrib/admin/static/admin/js/admin/RelatedObjectLookups.js#L160-L170
 test('native optionTimeout can outlast a shorter global wait', async () => {
 	const timeout = getConfig().asyncUtilTimeout
 	configure({ asyncUtilTimeout: 25 })
@@ -133,7 +133,7 @@ test('native optionTimeout can outlast a shorter global wait', async () => {
 	}
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/select-delay.stories.tsx
+// Seen in: https://github.com/django/django/blob/976cd713ffcff77d5b51a445c52d17818ff56b6e/django/contrib/admin/static/admin/js/admin/RelatedObjectLookups.js#L160-L170
 test('native option loading can replace the select before choosing', async () => {
 	const context = renderContext(<RemoteNative remount />)
 	const I = createActor({ optionTimeout: 1000 })

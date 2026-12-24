@@ -33,7 +33,7 @@ const Fields = ({ preventEnter = false }: { preventEnter?: boolean }) => {
 
 const literal = '{"name":"Ada"} [Enter] {Tab} [[nested]] {{braces}}'
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/fill.stories.tsx
+// Seen in: https://github.com/testing-library/user-event/blob/166517a3d457b9e5a2a348aaf258e7f290fd4c8b/src/utils/keyDef/readNextDescriptor.ts#L1-L4
 test.each(['Literal input', 'Notes'])(
 	'fill enters braces and brackets literally in %s',
 	async (label) => {
@@ -46,7 +46,7 @@ test.each(['Literal input', 'Notes'])(
 		await I.seeInField(field, '')
 	},
 )
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/fill.stories.tsx
+// Seen in: https://github.com/testing-library/user-event/blob/166517a3d457b9e5a2a348aaf258e7f290fd4c8b/src/utility/clear.ts
 test.each(['Literal input', 'Notes'])('fill with empty text clears %s', async (label) => {
 	const context = renderContext(<Fields />)
 	const I = actor(context)
@@ -58,7 +58,7 @@ test.each(['Literal input', 'Notes'])('fill with empty text clears %s', async (l
 	await I.seeInField(field, '')
 	await expect(element).not.toHaveFocus()
 })
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/fill.stories.tsx
+// Seen in: https://html.spec.whatwg.org/multipage/form-elements.html#concept-textarea-api-value
 test('textarea LF, CRLF and CR each produce one real Enter', async () => {
 	const context = renderContext(<Fields />)
 	const I = actor(context)
@@ -72,7 +72,7 @@ test('textarea LF, CRLF and CR each produce one real Enter', async () => {
 	await I.see(text('Enter events 3'))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/fill.stories.tsx
+// Seen in: https://www.w3.org/TR/uievents/#event-type-keydown
 test('fill cannot bypass a textarea handler that prevents Enter', async () => {
 	const context = renderContext(<Fields preventEnter />)
 	const I = actor(context)

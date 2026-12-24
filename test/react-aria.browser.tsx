@@ -7,12 +7,12 @@ import { role } from '../src/index'
 
 const cases = controls<ComponentType>(kit, { buttonSelect: true })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/src/fixtures.tsx
+// Seen in: https://github.com/adobe/react-spectrum/blob/main/packages/react-aria-components/src/Select.tsx
 test.each(cases)('react-aria %s', async (_, Fixture, check) => {
 	await check(render(<Fixture />))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/src/fixtures.tsx
+// Seen in: https://github.com/adobe/react-spectrum/blob/main/packages/react-aria-components/src/Select.tsx
 test('react-aria controls on one page', async () => {
 	await renderPage(cases)
 })

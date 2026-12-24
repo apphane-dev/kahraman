@@ -7,17 +7,17 @@ import { button, role } from '../src/index'
 
 const cases = controls<ComponentType>(kit, { checkboxSwitch: true })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/ark/src/fixtures.tsx
+// Seen in: https://github.com/chakra-ui/ark/blob/main/packages/react/src/components/select/select-root.tsx
 test.each(cases)('ark %s', async (_, Fixture, check) => {
 	await check(render(<Fixture />))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/ark/src/fixtures.tsx
+// Seen in: https://github.com/chakra-ui/ark/blob/main/packages/react/src/components/select/select-root.tsx
 test('ark controls on one page', async () => {
 	await renderPage(cases)
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/ark/regressions/focus-visible.stories.tsx
+// Seen in: https://github.com/chakra-ui/ark/blob/main/packages/react/src/components/checkbox/checkbox-control.tsx
 test.each([
 	['checkbox', kit.CheckboxFixture],
 	['switch', kit.SwitchFixture],
@@ -39,7 +39,7 @@ function checkClosed() {
 	}
 }
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/ark/regressions/dialog-visibility.stories.tsx
+// Seen in: https://github.com/chakra-ui/ark/blob/main/packages/react/src/components/dialog/dialog-content.tsx
 test('a closed Ark UI dialog takes up no space', async () => {
 	const I = render(<kit.DialogFixture />)
 	checkClosed()

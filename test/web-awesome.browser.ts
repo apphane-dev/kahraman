@@ -34,12 +34,12 @@ const cases = [
 	['tabs', kit.TabsFixture, scenarios['tabs']],
 ] as const
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/web-awesome/src/fixtures.ts
+// Seen in: https://github.com/shoelace-style/webawesome/blob/next/packages/webawesome/src/components/tab-group/tab-group.ts
 test.each(cases)('web-awesome %s', async (_, Fixture, check) => {
 	await check(render(Fixture))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/web-awesome/src/fixtures.ts
+// Seen in: https://github.com/shoelace-style/webawesome/blob/next/packages/webawesome/src/components/tab-group/tab-group.ts
 test('web-awesome controls on one page', async () => {
 	const I = render(kit.PageFixture)
 	await runPage(I, cases)
@@ -62,7 +62,7 @@ const shadowControls = [
 	['button', 'Sync', kit.StatusFixture, 'wa-button'],
 ] as const
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/web-awesome/src/manifest.ts
+// Seen in: https://dom.spec.whatwg.org/#shadow-trees
 test.each(shadowControls)(
 	'document queries stop at the shadow root for %s "%s"',
 	async (kind, name, fixture, tag) => {
@@ -74,7 +74,7 @@ test.each(shadowControls)(
 	},
 )
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/web-awesome/regressions/shadow-dom.stories.ts
+// Seen in: https://github.com/shoelace-style/webawesome/blob/next/packages/webawesome/src/components/button/button.ts
 test('the button in the shadow root changes the page when clicked', async () => {
 	const I = render(kit.ButtonFixture)
 	const host = document.querySelector('wa-button')

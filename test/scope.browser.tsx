@@ -26,7 +26,7 @@ const DelayedName = () => {
 	)
 }
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/scope.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/queries/text.ts
 test('text skips hidden Storybook wrappers', async () => {
 	const context = renderContext(<DelayedName />)
 	const I = actor(context)
@@ -43,7 +43,7 @@ test('text skips hidden Storybook wrappers', async () => {
 	}
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/scope.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/queries/text.ts
 test('waiting text resolves to the story, not the chrome', async () => {
 	const context = renderContext(<DelayedName />)
 	const I = actor(context)
@@ -54,7 +54,7 @@ test('waiting text resolves to the story, not the chrome', async () => {
 	}
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/scope.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/queries/text.ts
 test('a user ignore replaces the chrome exclusion', async () => {
 	const context = renderContext(<DelayedName />)
 	const I = actor(context)
@@ -71,7 +71,7 @@ const ScopedSelect = () => (
 	</>
 )
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/scope.stories.tsx
+// Seen in: https://github.com/adobe/react-spectrum/blob/main/packages/react-aria-components/src/Select.tsx
 test('selectOption inside within finds portalled options', async () => {
 	const context = renderContext(<ScopedSelect />)
 	const I = actor(context)
@@ -82,7 +82,7 @@ test('selectOption inside within finds portalled options', async () => {
 	await I.see(text(c.choice).within(button(new RegExp(c.label))))
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/scope.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/get-queries-for-element.js
 test('within restores the scope after its callback throws', async () => {
 	const context = renderContext(<ScopedSelect />)
 	const I = actor(context)
@@ -100,7 +100,7 @@ const ScopedDialog = () => (
 	</div>
 )
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/scope.stories.tsx
+// Seen in: https://github.com/adobe/react-spectrum/blob/main/packages/react-aria-components/src/Dialog.tsx
 test('explicit body scope escapes within to find a portalled dialog', async () => {
 	const context = renderContext(<ScopedDialog />)
 	const I = actor(context)
@@ -136,7 +136,7 @@ const withSiblingStory = async (context: StoryContext, run: () => Promise<void>)
 	}
 }
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/scope.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/query-helpers.ts
 test('a sibling story makes a default query ambiguous', async () => {
 	const context = renderContext(<ButtonFixture />)
 	const I = actor(context)
@@ -147,7 +147,7 @@ test('a sibling story makes a default query ambiguous', async () => {
 	})
 })
 
-// Seen in: https://github.com/apphane-dev/kahraman/blob/700c4d558342e532469751fffa97a00406a25bff/conformance/kits/react-aria/regressions/scope.stories.tsx
+// Seen in: https://github.com/testing-library/dom-testing-library/blob/main/src/get-queries-for-element.js
 test('within(canvasElement) keeps a query in its own story', async () => {
 	const context = renderContext(<ButtonFixture />)
 	const I = actor(context)
