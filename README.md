@@ -573,9 +573,12 @@ configuration against the real Storybook APIs, and CI runs it against
 Storybook 9, 10, and 11.
 
 Run `pnpm exec playwright install chromium` and `pnpm run test:browser` to test actor interactions.
-The suite runs real components in Chromium. It checks selection in Ark UI, MUI and React Aria,
-keyboard navigation in shadcn/ui tabs, a Vuetify dialog transition and Web Awesome tabs.
-The Web Awesome test uses roles on the tab and panel elements. It does not search inside shadow roots.
+The suite runs Ark UI, MUI, React Aria, shadcn/ui, Vuetify and Web Awesome in Chromium.
+It tests each control alone and on a page with the other controls. The scenarios cover buttons,
+text fields, toggles, selects, dialogs, menus, tabs and status messages.
+
+Web Awesome exposes its tabs and native select to document queries. Ten tests check which
+controls stay inside shadow roots. Passing these tests confirms the lookup limit.
 
 ## Acknowledgements
 
