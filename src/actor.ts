@@ -809,10 +809,12 @@ export const createActor = (options: ActorOptions = {}): Actor => {
 	return makeActor(
 		createBase(ctx, track, options, softErrors),
 		(context) => {
+			// Composed play functions can initialize the actor with the same context.
+			if (context !== _ctx) {
+				softErrors.length = 0
+			}
 			_ctx = context
 			steps.length = 0
-			// A story that stopped before noErrors() leaves its failures behind.
-			softErrors.length = 0
 			depth = 0
 		},
 		track,

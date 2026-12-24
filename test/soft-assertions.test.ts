@@ -16,3 +16,15 @@ test('init drops soft failures that the previous story never reported', async ()
 	})
 	expect(() => I.hopeThat.noErrors()).toThrow('1) story B')
 })
+
+// Seen in: https://github.com/storybookjs/storybook/blob/next/docs/writing-stories/play-function.mdx
+test('a composed play function keeps failures from the same context', async () => {
+	const I = createActor()
+	const context = {} as StoryContext
+	I.init(context)
+	await I.hopeThat(() => {
+		throw new Error('outer play')
+	})
+	I.init(context)
+	expect(() => I.hopeThat.noErrors()).toThrow('1) outer play')
+})

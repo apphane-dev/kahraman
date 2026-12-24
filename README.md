@@ -116,9 +116,10 @@ or newer. For tests without stories, see
    ```
 
    `I.init(context)` must run before any other actor call. It connects the
-   actor to the story's canvas and `userEvent` and clears the step trace
-   and any soft failures that `I.hopeThat` collected. With CSF Next, call it the
-   same way inside `.test(...)`, as in the example at the top.
+   actor to the story's canvas and `userEvent` and clears the step trace.
+   A new context object clears soft failures collected by `I.hopeThat`.
+   Pass the same context object to composed play functions to keep those failures.
+   With CSF Next, call `I.init(context)` inside `.test(...)`.
 
 3. Open the story in Storybook. The Interactions panel lists each `I.*` call as
    a step. If you run stories as tests with Storybook's Vitest addon, the same
