@@ -320,6 +320,7 @@ const rows = await I.grabTextFromAll(role('row').all())
 
 // Resilience
 await I.retryTo((n) => I.see(text(`Attempt ${n}`)), 3, 200)
+await I.retryTo(checkExport, 3, 200, 'export is ready') // names the step in the trace
 if (await I.tryTo(() => I.see(role('dialog')))) {
 	/* optional */
 }
