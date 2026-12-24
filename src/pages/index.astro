@@ -63,6 +63,18 @@ const modes = [
   ['.options(...)', 'query options', 'same variant'],
 ];
 
+const TESTS = `${GITHUB}/blob/v0.6.0/test`;
+const patterns = [
+  ['Ark UI', "I.selectOption(role('combobox', 'Country'), 'Portugal')", 'ark.browser.tsx'],
+  ['Mantine', "I.see(role('dialog', 'Delete account?').wait())", 'mantine.browser.tsx'],
+  ['MUI', "I.selectOption(role('combobox', 'Size'), 'Large')", 'mui.browser.tsx'],
+  ['PrimeVue', "I.click(text('Archive').within(role('menuitem', 'Archive')))", 'primevue.browser.ts'],
+  ['React Aria', "I.selectOption(button(/Country/), 'Portugal')", 'react-aria.browser.tsx'],
+  ['shadcn/ui', "I.click(role('tab', 'Billing'))", 'shadcn.browser.tsx'],
+  ['Vuetify', "I.click(button('Cancel'))", 'vuetify.browser.ts'],
+  ['Web Awesome', "I.click(role('tab', 'Billing'))", 'web-awesome.browser.ts'],
+];
+
 const tagline = "A fake DOM can't catch what a fake DOM can't render.";
 
 const faqs = [
@@ -77,6 +89,10 @@ const faqs = [
   {
     q: 'Which renderers are supported?',
     a: 'React, Vue, Svelte, Preact, web components, and plain HTML. kahraman reads only canvasElement and userEvent from story context, so any renderer that works with Storybook works here.',
+  },
+  {
+    q: 'Does it work with my UI kit?',
+    a: 'Role locators find controls by role and accessible name, whichever kit renders them. selectOption supports native selects and listboxes with options. Locators do not search inside shadow roots.',
   },
   {
     q: 'Why a real browser instead of jsdom?',
@@ -344,6 +360,37 @@ const faqSchema = {
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- UI PATTERNS -->
+      <section class="section" id="patterns">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">Tested in Chromium</span>
+            <h2 class="section-title">Eight UI libraries, one actor.</h2>
+            <p class="section-lead">
+              Each example links to a test suite that runs real components.
+              The <a href={`${TESTS}/kits/scenarios.ts`}>shared scenarios</a> check controls
+              alone and together on a page. For Web Awesome, the actor can reach tabs
+              and a native select. It cannot reach controls inside shadow roots.
+            </p>
+          </div>
+          <table class="mode-table" data-reveal>
+            <caption>Example steps by library</caption>
+            <thead>
+              <tr><th>library</th><th>step</th><th>checked by</th></tr>
+            </thead>
+            <tbody>
+              {patterns.map(([library, step, file]) => (
+                <tr>
+                  <td>{library}</td>
+                  <td><code>{step}</code></td>
+                  <td class="result"><a href={`${TESTS}/${file}`} aria-label={`Tests for ${library}`}>test ↗</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
