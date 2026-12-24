@@ -8,6 +8,7 @@ entry = [
 	"src/preview.ts",
 	"test/**/*.test.ts",
 	"test/*.browser.ts",
+	"test/*.browser.tsx",
 	"vitest.browser.config.ts",
 	"examples/**/*.ts",
 	"vite.config.ts",
@@ -17,7 +18,8 @@ entry = [
 
 # `storybook` is a peer dependency, resolved by consumers — not a direct import
 # graph dependency to police here.
-ignoreDependencies = ["storybook"]
+# MUI loads its styling peers internally.
+ignoreDependencies = ["storybook", "@emotion/react", "@emotion/styled"]
 
 # Generated brand CSS is a standalone export, not part of the package module graph.
 ignorePatterns = ["dist/**", "coverage/**", "brand/tokens.css"]

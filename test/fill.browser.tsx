@@ -1,0 +1,89 @@
+import { test } from 'vitest'
+import { renderContext, actor } from './kits/react'
+import { role, text } from '../src/index'
+import { useState } from 'react'
+import { configure, expect, getConfig } from 'storybook/test'
+
+const Fields = ({ preventEnter = false }: { preventEnter?: boolean }) => {
+	const [enters, setEnters] = useState(0)
+	return (
+		<>
+			<label>
+				Literal input <input defaultValue="replace me" />
+			</label>
+			<label>
+				Notes{' '}
+				<textarea
+					defaultValue="replace me"
+					onKeyDown={(event) => {
+						if (event.key === 'Enter') {
+							setEnters((n) => n + 1)
+							if (preventEnter) {
+								event.preventDefault()
+							}
+						}
+					}}
+				/>
+			</label>
+			<p>Enter events {enters}</p>
+			<button>After fields</button>
+		</>
+	)
+}
+
+const literal = '{"name":"Ada"} [Enter] {Tab} [[nested]] {{braces}}'
+
+// Seen in: https://github.com/testing-library/user-event/blob/166517a3d457b9e5a2a348aaf258e7f290fd4c8b/src/utils/keyDef/readNextDescriptor.ts#L1-L4
+test.each(['Literal input', 'Notes'])(
+	'fill enters braces and brackets literally in %s',
+	async (label) => {
+		const context = renderContext(<Fields />)
+		const I = actor(context)
+		const field = role('textbox', label)
+		await I.fill(field, literal)
+		await I.seeInField(field, literal)
+		await I.clear(field)
+		await I.seeInField(field, '')
+	},
+)
+// Seen in: https://github.com/testing-library/user-event/blob/166517a3d457b9e5a2a348aaf258e7f290fd4c8b/src/utility/clear.ts
+test.each(['Literal input', 'Notes'])('fill with empty text clears %s', async (label) => {
+	const context = renderContext(<Fields />)
+	const I = actor(context)
+	const field = role('textbox', label)
+	const element = await I.see(field)
+	await I.fill(field, '')
+	await I.seeInField(field, '')
+	await I.fill(field, '')
+	await I.seeInField(field, '')
+	await expect(element).not.toHaveFocus()
+})
+// Seen in: https://html.spec.whatwg.org/multipage/form-elements.html#concept-textarea-api-value
+test('textarea LF, CRLF and CR each produce one real Enter', async () => {
+	const context = renderContext(<Fields />)
+	const I = actor(context)
+	const field = role('textbox', 'Notes')
+	for (const value of ['first\nsecond', 'first\r\nsecond', 'first\rsecond']) {
+		// oxlint-disable-next-line no-await-in-loop
+		await I.fill(field, value)
+		// oxlint-disable-next-line no-await-in-loop
+		await I.seeInField(field, 'first\nsecond')
+	}
+	await I.see(text('Enter events 3'))
+})
+
+// Seen in: https://www.w3.org/TR/uievents/#event-type-keydown
+test('fill cannot bypass a textarea handler that prevents Enter', async () => {
+	const context = renderContext(<Fields preventEnter />)
+	const I = actor(context)
+	const field = role('textbox', 'Notes')
+	const timeout = getConfig().asyncUtilTimeout
+	configure({ asyncUtilTimeout: 100 })
+	try {
+		await expect(I.fill(field, 'first\nsecond')).rejects.toThrow()
+		await I.seeInField(field, 'firstsecond')
+		await I.see(text('Enter events 1'))
+	} finally {
+		configure({ asyncUtilTimeout: timeout })
+	}
+})
