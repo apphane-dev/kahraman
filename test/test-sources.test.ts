@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest'
-import actor from './actor.browser.ts?raw'
-import react from './react.browser.tsx?raw'
-import vuetify from './vuetify.browser.ts?raw'
-import webAwesome from './web-awesome.browser.ts?raw'
+const suites = import.meta.glob<string>('./*.browser.{ts,tsx}', {
+	eager: true,
+	query: '?raw',
+	import: 'default',
+})
 
 // Every actor behavior test names where that behavior happens: a spec, or a
 // library, product, or test tool's source. A scenario that only a reviewer
@@ -13,7 +14,7 @@ const source = /^\/\/ Seen in: https:\/\/\S+$/
 // Arguments may wrap onto later lines, so they are not parsed.
 const declaration = /^(?:test|it)(?:\.\w+)*\(/
 
-test.each(Object.entries({ actor, react, vuetify, webAwesome }))(
+test.each(Object.entries(suites))(
 	'%s browser tests link the source of each behavior',
 	(_, browserTests) => {
 		const lines = browserTests.split('\n').map((line) => line.trim())

@@ -1,48 +1,28 @@
+import { useEffect, useState, useMemo } from 'react'
 import { Select as Ark, createListCollection } from '@ark-ui/react/select'
-import MenuItem from '@mui/material/MenuItem'
-import Select from '@mui/material/Select'
-import type { ReactNode } from 'react'
-import { createRoot } from 'react-dom/client'
-import {
-	Button,
-	Label,
-	ListBox,
-	ListBoxItem,
-	Popover,
-	Select as AriaSelect,
-	SelectValue,
-} from 'react-aria-components'
 import { test } from 'vitest'
-import { button, role, text } from '../src/index'
+import { role, text } from '../src/index'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './shadcn/tabs'
-import { mount } from './ui'
+import { render } from './kits/react'
 
-function render(element: ReactNode) {
-	return mount((canvas) => {
-		const root = createRoot(canvas)
-		root.render(element)
-		return () => root.unmount()
-	})
-}
+const harbours = ['Antalya', 'Bodrum', 'Çeşme']
 
-// Seen in: https://github.com/mui/material-ui/blob/d217bc12804529f21507ff2b24974f59ae123f18/packages/mui-material/src/Modal/ModalManager.ts#L120
-test('MUI selects from the modal menu while the trigger is hidden', async () => {
-	const I = render(
-		<Select defaultValue="es" inputProps={{ 'aria-label': 'Country' }}>
-			<MenuItem value="es">Spain</MenuItem>
-			<MenuItem value="pt">Portugal</MenuItem>
-		</Select>,
+function HarbourPicker({ remote = false }: { remote?: boolean }) {
+	const [open, setOpen] = useState(false)
+	const [loaded, setLoaded] = useState(!remote)
+	useEffect(() => {
+		if (!open || loaded) {
+			return
+		}
+		const timer = setTimeout(() => setLoaded(true), 200)
+		return () => clearTimeout(timer)
+	}, [open, loaded])
+	const collection = useMemo(
+		() => createListCollection({ items: loaded ? harbours : [] }),
+		[loaded],
 	)
-	const country = role('combobox', 'Country')
-	await I.selectOption(country, 'Portugal')
-	await I.see(text('Portugal').within(country))
-})
-
-// Seen in: https://github.com/apphane-dev/kahraman/issues/10
-test('Ark UI updates the selection when the picker opens again', async () => {
-	const collection = createListCollection({ items: ['Antalya', 'Bodrum'] })
-	const I = render(
-		<Ark.Root collection={collection}>
+	return (
+		<Ark.Root collection={collection} onOpenChange={(details) => setOpen(details.open)}>
 			<Ark.Label>Harbour</Ark.Label>
 			<Ark.Control>
 				<Ark.Trigger>
@@ -59,34 +39,28 @@ test('Ark UI updates the selection when the picker opens again', async () => {
 				</Ark.Content>
 			</Ark.Positioner>
 			<Ark.HiddenSelect />
-		</Ark.Root>,
+		</Ark.Root>
 	)
+}
+
+// Seen in: https://github.com/apphane-dev/kahraman/issues/10
+test('Ark UI waits for the collection to load after opening', async () => {
+	const I = render(<HarbourPicker remote />)
 	const harbour = role('combobox', 'Harbour')
-	for (const name of collection.items) {
+	await I.selectOption(harbour, 'Çeşme')
+	await I.see(text('Çeşme').within(harbour))
+})
+
+// Seen in: https://github.com/apphane-dev/kahraman/issues/10
+test('Ark UI updates the selection when the picker opens again', async () => {
+	const I = render(<HarbourPicker />)
+	const harbour = role('combobox', 'Harbour')
+	async function pick(name: string) {
 		await I.selectOption(harbour, name)
 		await I.see(text(name).within(harbour))
 	}
-})
-
-// Seen in: https://github.com/adobe/react-spectrum/blob/main/packages/react-aria-components/src/Select.tsx
-test('React Aria opens a listbox from a labelled button', async () => {
-	const I = render(
-		<AriaSelect defaultValue="es">
-			<Label>Country</Label>
-			<Button>
-				<SelectValue />
-			</Button>
-			<Popover>
-				<ListBox>
-					<ListBoxItem id="es">Spain</ListBoxItem>
-					<ListBoxItem id="pt">Portugal</ListBoxItem>
-				</ListBox>
-			</Popover>
-		</AriaSelect>,
-	)
-	await I.click(button(/Country/))
-	await I.click(role('option', 'Portugal'))
-	await I.see(button(/Portugal/))
+	await pick('Antalya')
+	await pick('Bodrum')
 })
 
 // Seen in: https://github.com/shadcn-ui/ui/blob/481d523374745e77d0cf9c53a4115ab5dd7c8481/apps/v4/registry/new-york-v4/ui/tabs.tsx
@@ -101,6 +75,7 @@ test('shadcn/ui vertical tabs follow the down arrow', async () => {
 			<TabsContent value="billing">Billing details</TabsContent>
 		</Tabs>,
 	)
+	await I.seeAttribute(role('tablist', 'Account'), 'aria-orientation', 'vertical')
 	await I.click(role('tab', 'Profile'))
 	await I.press('{ArrowDown}')
 	await I.seeAttribute(role('tab', 'Billing'), 'aria-selected', 'true')

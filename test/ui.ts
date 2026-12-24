@@ -1,13 +1,21 @@
-import { userEvent } from 'storybook/test'
+import { configure, userEvent } from 'storybook/test'
 import { onTestFinished } from 'vitest'
-import { createActor } from '../src/index'
+import { createActor, type StoryContext } from '../src/index'
 
-export function mount(render: (canvas: HTMLElement) => () => void) {
+configure({ asyncUtilTimeout: 5000 })
+
+type Render = (canvas: HTMLElement) => () => void
+
+export function mountContext(render: Render): StoryContext {
 	const canvasElement = document.createElement('div')
 	document.body.append(canvasElement)
 	onTestFinished(() => canvasElement.remove())
 	onTestFinished(render(canvasElement))
+	return { canvasElement, userEvent: userEvent.setup() }
+}
+
+export function mount(render: Render) {
 	const I = createActor()
-	I.init({ canvasElement, userEvent: userEvent.setup() })
+	I.init(mountContext(render))
 	return I
 }
