@@ -1,0 +1,214 @@
+---
+import Actor from './Actor.astro';
+import CodeBlock from './CodeBlock.astro';
+import Copy from './Copy.astro';
+import SignInSet from './SignInSet.astro';
+import { days, failedLine, file, firstLine, missing, steps } from '../data/week.ts';
+import '../styles/week.css';
+
+const attributes = (state: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(state).map(([key, value]) => [`data-${key}`, String(value)]));
+---
+<section id="week" aria-labelledby="week-title">
+  <div class="wrap intro">
+    <h1 id="week-title">UI tests that act like your user</h1>
+    <div>
+      <p>kahraman gives your Storybook and Vitest browser tests an actor called <b>I</b>. It finds controls by the names people see and hear. A redesign passes. A real break fails.</p>
+      <div class="install" data-copy>
+        <code>npm install --save-dev kahraman</code>
+        <Copy label="Copy install command" />
+      </div>
+    </div>
+  </div>
+
+  <div class="scene playing" data-day="mon" data-look="1" data-page="form" data-mood="idle" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="wrap boards">
+      <div class="telling">
+        <p class="day">Monday</p>
+        <p class="caption">{days[0].caption}</p>
+      </div>
+      <div class="script" style={`--first:${firstLine - 1}`}>
+        <div class="filename">{file}</div>
+        <CodeBlock code={steps.join('\n')} />
+        <div class="report">
+          <p class="progress">Your test, step by step</p>
+          <p class="error"><b>✖ I.click(button "Continue")</b><br />{missing}<br /><b>{file}:{failedLine}</b></p>
+        </div>
+      </div>
+      <div class="player">
+        <div class="say"></div>
+        <Actor />
+      </div>
+      <SignInSet />
+    </div>
+    <div class="dot"><i></i></div>
+  </div>
+
+  <div class="wrap calendar">
+    <ol>
+      {days.map(({ id, name, title, result, caption }) => (
+        <li>
+          <button type="button" data-jump={id}>
+            <span class="when">{name}</span>
+            <span class="what">{title}</span>
+            <span class:list={['result', result.toLowerCase()]}>{result}</span>
+            <span class="sr">. {caption}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+    <button type="button" class="pause">Pause</button>
+  </div>
+
+  <ol class="wrap stills">
+    {days.map(({ id, name, title, caption, still, say }) => (
+      <li class="scene" data-day={id} {...attributes(still)}>
+        <div class="telling">
+          <p class="day">{name}: {title.toLowerCase()}</p>
+          <p class="caption">{caption}</p>
+          {id === 'wed' && <p class="error"><b>✖ I.click(button "Continue")</b><br />{missing}<br /><b>{file}:{failedLine}</b></p>}
+        </div>
+        <div class="picture" aria-hidden="true">
+          <div class="player"><div class="say">{say}</div><Actor dot /></div>
+          <SignInSet />
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  import { brokenCaption, days, type DayId } from '../data/week.ts';
+
+  // Each frame holds the whole picture, so the story can start from any frame.
+  interface Frame {
+    day: DayId; ms: number; caption: string; say: string;
+    look: 1 | 2; page: 'form' | 'welcome'; mood: 'idle' | 'point' | 'lost' | 'cheer';
+    at: '' | 'title' | 'email' | 'button' | 'welcome';
+    line: number; done: number;
+    typed: boolean; pressed: boolean; turning: boolean; icon: boolean; named: boolean; fail: boolean; live: boolean;
+  }
+
+  const frames: Frame[] = [];
+  const blank: Omit<Frame, 'day' | 'caption'> = {
+    ms: 0, say: '', look: 1, page: 'form', mood: 'idle', at: '', line: -1, done: 0,
+    typed: false, pressed: false, turning: false, icon: false, named: false, fail: false, live: false,
+  };
+
+  function begin(day: DayId, ms: number, start: Partial<Frame> = {}) {
+    frames.push({ ...blank, day, caption: days.find(({ id }) => id === day)!.caption, ...start, ms });
+  }
+  const then = (ms: number, change: Partial<Frame>) => frames.push({ ...frames.at(-1)!, ...change, ms });
+
+  function perform(pace: number, upTo = 4) {
+    then(1000 * pace, { line: 0, at: 'title', mood: 'point', say: '' });
+    then(350 * pace, { done: 1 });
+    then(800 * pace, { line: 1, at: 'email' });
+    then(850 * pace, { typed: true });
+    then(300 * pace, { done: 2 });
+    if (upTo === 2) return;
+    then(850 * pace, { line: 2, at: 'button' });
+    then(260, { pressed: true });
+    then(550 * pace, { pressed: false, done: 3, page: 'welcome', at: '' });
+    then(950 * pace, { line: 3, at: 'welcome' });
+  }
+
+  begin('mon', 2400, { say: 'I’m the user in your tests.' });
+  perform(1);
+  then(2200, { done: 4, mood: 'cheer', say: 'That’s a pass.' });
+
+  begin('tue', 900);
+  then(380, { turning: true });
+  then(1900, { turning: false, look: 2, say: 'Oh! New scenery.' });
+  perform(.7);
+  then(2500, { done: 4, mood: 'cheer', say: 'Same names. Same test.' });
+
+  begin('wed', 1100, { look: 2 });
+  then(2300, { icon: true });
+  perform(.6, 2);
+  then(2100, { line: 2, at: 'button', mood: 'lost', say: 'Where is “Continue”?' });
+  then(5600, { fail: true, caption: brokenCaption });
+
+  begin('thu', 1500, { look: 2, icon: true, say: 'What’s this one called?' });
+  then(2300, { at: 'button', named: true, mood: 'point', say: 'There it is.' });
+  perform(.6);
+  then(1500, { done: 4, mood: 'cheer' });
+
+  begin('fri', 0, { look: 2, icon: true, named: true, page: 'welcome', line: -1, done: 4, mood: 'cheer', live: true, say: 'See you Monday.' });
+
+  const scene = document.querySelector<HTMLElement>('.playing')!;
+  const find = <T extends Element = HTMLElement>(selector: string) => scene.querySelector<T>(selector)!;
+  const lines = [...scene.querySelectorAll<HTMLElement>('.line')];
+  const jumps = [...document.querySelectorAll<HTMLButtonElement>('[data-jump]')];
+  const pause = document.querySelector<HTMLButtonElement>('.pause')!;
+  const dot = find('.dot');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const last = frames.length - 1;
+
+  let index = 0;
+  let timer = 0;
+  let paused = false;
+  let visible = false;
+
+  function placeDot() {
+    const { at } = frames[index];
+    const stage = scene.getBoundingClientRect();
+    const box = (at ? find(`[data-target="${at}"]`) : find('.home')).getBoundingClientRect();
+    const x = at ? box.right + 4 : box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    dot.style.setProperty('--x', `${x - stage.x}px`);
+    dot.style.setProperty('--y', `${y - stage.y}px`);
+  }
+
+  function render() {
+    const frame = frames[index];
+    const { day, look, page, mood, at, typed, pressed, turning, icon, named, fail, live, line, done } = frame;
+    Object.assign(scene.dataset, { day, look, page, mood, at, typed, pressed, turning, icon, named, fail, live });
+    Object.assign(document.body.dataset, { day, fail });
+    find('.day').textContent = days.find(({ id }) => id === day)!.name;
+    find('.caption').textContent = frame.caption;
+    find('.say').textContent = frame.say;
+    find('.progress').textContent = done === 4 ? '4 steps passed' : done ? `${done} of 4 steps passed` : 'Your test, step by step';
+    lines.forEach((element, i) => {
+      element.dataset.state = i < done ? 'passed' : i === line ? (fail ? 'failed' : 'active') : 'idle';
+    });
+    jumps.forEach(button => {
+      if (button.dataset.jump === day) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    pause.textContent = index === last ? 'Replay' : paused ? 'Play' : 'Pause';
+    if (!turning) placeDot();
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (paused || !visible || reduced.matches || index === last) return;
+    timer = window.setTimeout(() => show(index + 1), frames[index].ms);
+  }
+
+  function show(next: number) {
+    index = next;
+    render();
+    schedule();
+  }
+
+  jumps.forEach(button => button.addEventListener('click', () => {
+    paused = false;
+    show(frames.findIndex(({ day }) => day === button.dataset.jump));
+  }));
+  pause.addEventListener('click', () => {
+    paused = index === last ? false : !paused;
+    show(index === last ? 0 : index);
+  });
+
+  // Hold the story while the visitor reads something else.
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  }, { rootMargin: '-35% 0px -35% 0px' }).observe(scene);
+  new ResizeObserver(placeDot).observe(scene);
+  reduced.addEventListener('change', () => show(0));
+  document.fonts.ready.then(placeDot);
+  render();
+</script>

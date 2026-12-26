@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import film from '../src/data/film.json' with { type: 'json' };
+import { days, failedLine, file, steps, story } from '../src/data/week.ts';
 
 const root = new URL('../dist/', import.meta.url);
 const html = await readFile(new URL('index.html', root), 'utf8');
@@ -35,11 +36,9 @@ test('published video is exactly the reviewed, silent release', async () => {
 });
 
 test('brand images and local fonts are part of the static deployment', async () => {
-  for (const asset of ['favicon.svg', 'actor.svg', 'brand/logo.svg', 'brand/mark.svg', 'brand/mark-cobalt.svg', 'brand/social.png',
-    'theatre/curtain.svg', 'theatre/moon.svg', 'theatre/ship.svg', 'theatre/waves.svg', 'theatre/trim.svg', 'theatre/grain.webp',
-    'brand/fonts/fraunces-latin-full-normal.woff2', 'brand/fonts/fraunces-latin-full-italic.woff2',
-    'brand/video-poster.jpg', 'brand/tokens.css', 'brand/fonts/SpaceGrotesk-Regular.woff2',
-    'brand/fonts/SpaceGrotesk-Bold.woff2', 'brand/fonts/IBMPlexMono-Regular.woff2']) {
+  for (const asset of ['favicon.svg', 'brand/logo.svg', 'brand/mark.svg', 'brand/mark-vermilion.svg', 'brand/social.png',
+    'brand/video-poster.jpg', 'brand/tokens.css', 'brand/fonts/anybody-latin-wght-normal.woff2',
+    'brand/fonts/familjen-grotesk-latin-wght-normal.woff2', 'brand/fonts/IBMPlexMono-Regular.woff2']) {
     assert.ok((await readFile(new URL(asset, root))).length > 0, `${asset} is missing`);
   }
   assert.deepEqual(await readFile(new URL('favicon.svg', root)), await readFile(new URL('brand/avatar.svg', root)));
@@ -47,10 +46,25 @@ test('brand images and local fonts are part of the static deployment', async () 
   assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
 });
 
-test('site and film use the same documented palette', async () => {
+test('the stylesheet uses the documented palette', async () => {
   const css = await readFile(new URL('brand/tokens.css', root), 'utf8');
   const tokens = JSON.parse(await readFile(new URL('brand/tokens.json', root), 'utf8'));
   for (const [name, color] of Object.entries(tokens.colors)) {
     assert.ok(css.includes(`--kahraman-${name.replaceAll('_', '-')}: ${color};`));
   }
+});
+
+test('the story is complete without motion or JavaScript', () => {
+  const stills = html.match(/<ol class="wrap stills"[^>]*>([\s\S]*?)<\/ol>/)?.[1];
+  assert.ok(stills, 'Expected the five still pictures in the static HTML');
+  for (const day of days) {
+    assert.ok(stills.includes(`data-day="${day.id}"`), `${day.name} has no still picture`);
+    assert.ok(stills.includes(`${day.name}: ${day.title.toLowerCase()}`));
+  }
+  assert.ok(html.includes('class="pause"'), 'Moving content needs a pause control');
+});
+
+test('the reported line is the click step in the example', () => {
+  assert.equal(story.split('\n')[failedLine - 1].trim(), steps[2]);
+  assert.ok(html.includes(`${file}:${failedLine}`));
 });

@@ -13,28 +13,40 @@ mise run check
 
 `build` and `dev` prepare the silent film first. `check` builds the site and tests
 the rendered video element, playback attributes, accessible description, local
-assets, palette, and film checksum. It does not run Astro type diagnostics.
+assets, palette, still pictures, reported line number, and film checksum. It does not run Astro type diagnostics.
 
-## Paper theatre
+## The week
 
-The opening scene is a scripted browser demonstration. The actor looks for a
-button named “Light the lamp”. Repaint the lighthouse and play the scene. The
-ship still reaches the harbour. Remove its name tag and play again. Restoring
-the tag while the actor waits lets the ship finish the crossing.
+The opening scene plays by itself. One sign-in test lives through a working week:
 
-The theatre supports keyboard controls and reduced motion. The sign-in example
-below uses the same idea with a form. Neither demo loads the Storybook runtime.
+1. Monday: you write the test and it passes.
+2. Tuesday: the page is redesigned and the same test passes.
+3. Wednesday: the button loses its accessible name and the test fails there.
+4. Thursday: `aria-label` gives the name back.
+5. Friday: the page ships.
 
-The original illustrations live in `public/theatre/` and
-`src/components/Lighthouse.astro`. The titles use Fraunces. Its font files
-and license are in `public/brand/`.
+The actor is the `I` from the mark. Its dot points at the control that each step
+finds. The scene is a scripted illustration. It does not load Storybook.
+
+`src/data/week.ts` holds the steps, captions and line numbers. The scene, the
+stills and the first example read from it. The frame list is in
+`src/components/Week.astro`. Each frame holds the full state of the picture.
+
+The story stops on Friday. It holds while it is off screen. Visitors can pause it
+or choose a day, but they do not need to. With reduced motion or without
+JavaScript, the page shows the same story as five still pictures.
 
 ## Identity and film
 
-The `I.` mark, paper-and-cobalt palette, poster, social card, and the Space Grotesk and IBM Plex Mono fonts come from
-`main` commit `8f58cdd`. Static exports live in `public/brand/`. The WOFF2 files
-contain the complete, unmodified font outlines. Font licenses are alongside
-them in `public/brand/licenses/`.
+`public/brand/tokens.json` is the palette. Each weekday has a colour. Ink and
+vermilion make the `I.` mark. Keep `tokens.css` in step, the site test compares
+them. The mark keeps the shape from `main`, but the colours are new here.
+
+Titles use Anybody, text uses Familjen Grotesk and code uses IBM Plex Mono. Their
+licenses are in `public/brand/licenses/`. `node scripts/social-card.mjs <chrome>`
+draws the social card from the running site.
+
+The film and its poster still use the earlier paper-and-cobalt palette from `main`.
 
 `src/data/film.json` identifies the reviewed film and its SHA-256. The media task
 fetches the public release, validates its exact bytes, and writes it to
