@@ -106,11 +106,10 @@ const faqSchema = {
     <meta property="og:image" content="https://kahraman.apphane.dev/brand/social.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="kahraman. Test what users perceive. The I. actor in a red cape points at a button named Continue." />
+    <meta property="og:image:alt" content="UI tests that act like your user. kahraman, for Storybook and Vitest. The actor in a red cape points at a button named Continue." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#8ecbff" />
     <link rel="stylesheet" href="/brand/tokens.css" />
-    <script is:inline>document.documentElement.classList.add('js')</script>
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   </head>
   <body data-day="mon">
@@ -138,7 +137,7 @@ const faqSchema = {
         <section id="start" class="chapter split">
           <div>
             <h2>Write Monday’s test</h2>
-            <p>Install kahraman in a Storybook project. Add this example to your sign-in story. Use your framework’s <code>StoryObj</code> type. Connect the actor to the component with <code>I.init(context)</code>.</p>
+            <p>Install kahraman in a Storybook project. Save this example as <code>{file}</code> next to your <code>SignIn</code> component. Adjust the imports and control names for your project. <code>I.init(context)</code> connects the actor to the story.</p>
             <div class="install" data-copy>
               <code>npm install --save-dev kahraman</code>
               <Copy label="Copy npm command" />

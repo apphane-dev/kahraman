@@ -157,7 +157,7 @@ h1 { font: 820 clamp(42px, 5vw, 74px)/.96 var(--display); letter-spacing: -.035e
 [data-icon="true"] .word { display: none }
 [data-icon="true"] .submit svg { display: block }
 [data-pressed="true"] .submit { scale: .92 }
-[data-fail="true"] .card { background: #35326f; color: #ffffff70 }
+[data-fail="true"] .card { background: #35326f; color: #ffffffbf }
 [data-fail="true"] .art { opacity: .28 }
 [data-fail="true"] .input { background: #ffffff18 }
 [data-fail="true"] .submit { background: white; color: var(--ink); box-shadow: 0 0 0 26px #ffffff1c }
@@ -209,12 +209,13 @@ h1 { font: 820 clamp(42px, 5vw, 74px)/.96 var(--display); letter-spacing: -.035e
   [data-turning="true"] .set { transform: scaleX(.02) }
   [data-look="2"]:not([data-turning="true"]) .set { transition: transform .5s cubic-bezier(.2, 1.4, .4, 1) }
   [data-typed="true"] .typed { transition: width .6s steps(15) }
-  .playing > .boards .actor > .cape { animation: flutter 2.6s ease-in-out infinite alternate }
+  .playing:not([data-live="true"]) > .boards .actor > .cape { animation: flutter 2.6s ease-in-out infinite alternate }
   .playing[data-mood="cheer"] .actor { animation: hop .42s ease-out 2 alternate }
   .playing[data-mood="lost"]:not([data-fail="true"]) .pupils { animation: search 1s ease-in-out 2 }
   .playing .stamp { animation: stamp .35s cubic-bezier(.3, 1.4, .5, 1) }
   .playing .say, .playing .flag { animation: pop .22s ease-out }
   .playing[data-fail="true"] .dot i { animation: drop .5s ease-out }
+  .playing[data-paused="true"] * { animation-play-state: paused !important }
   @keyframes flutter { from { transform: skewX(0) } to { transform: skewX(5deg) } }
   @keyframes hop { to { transform: translateY(-20px) } }
   @keyframes search { 30% { transform: translate(-6px, 2px) } 65% { transform: translate(6px, -4px) } }
@@ -273,4 +274,8 @@ h1 { font: 820 clamp(42px, 5vw, 74px)/.96 var(--display); letter-spacing: -.035e
   .stills .scene { padding: 18px 16px 0 }
   .picture .say { font-size: 13px; max-width: 100px; padding: 7px 8px }
   .picture { gap: 12px; grid-template-columns: 27% minmax(0, 1fr) }
+}
+@media (max-width: 380px) {
+  .playing .say { max-width: 100px; font-size: 14px; padding-inline: 6px }
+  .dot i { width: 22px; height: 22px; margin: -11px }
 }

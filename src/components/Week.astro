@@ -3,7 +3,7 @@ import Actor from './Actor.astro';
 import CodeBlock from './CodeBlock.astro';
 import Copy from './Copy.astro';
 import SignInSet from './SignInSet.astro';
-import { days, failedLine, file, firstLine, missing, steps } from '../data/week.ts';
+import { brokenCaption, days, failedLine, file, firstLine, missing, steps } from '../data/week.ts';
 import '../styles/week.css';
 
 const attributes = (state: Record<string, unknown>) =>
@@ -13,7 +13,7 @@ const attributes = (state: Record<string, unknown>) =>
   <div class="wrap intro">
     <h1 id="week-title">UI tests that act like your user</h1>
     <div>
-      <p>kahraman gives your Storybook and Vitest browser tests an actor called <b>I</b>. It finds controls by the names people see and hear. A redesign passes. A real break fails.</p>
+      <p>kahraman gives your Storybook and Vitest browser tests an actor called <b>I</b>. It finds controls by the names people see and hear. Change the layout and the test still passes. Remove the button’s name and it fails.</p>
       <div class="install" data-copy>
         <code>npm install --save-dev kahraman</code>
         <Copy label="Copy install command" />
@@ -28,7 +28,7 @@ const attributes = (state: Record<string, unknown>) =>
         <p class="day">Monday</p>
         <p class="caption">{days[0].caption}</p>
       </div>
-      <div class="script" style={`--first:${firstLine - 1}`}>
+      <div class="script" inert style={`--first:${firstLine - 1}`}>
         <div class="filename">{file}</div>
         <CodeBlock code={steps.join('\n')} />
         <div class="report">
@@ -53,7 +53,7 @@ const attributes = (state: Record<string, unknown>) =>
             <span class="when">{name}</span>
             <span class="what">{title}</span>
             <span class:list={['result', result.toLowerCase()]}>{result}</span>
-            <span class="sr">. {caption}</span>
+            <span class="sr">. {caption}{id === 'wed' && ` ${brokenCaption}`}</span>
           </button>
         </li>
       ))}
@@ -143,6 +143,7 @@ const attributes = (state: Record<string, unknown>) =>
   const jumps = [...document.querySelectorAll<HTMLButtonElement>('[data-jump]')];
   const pause = document.querySelector<HTMLButtonElement>('.pause')!;
   const dot = find('.dot');
+  const marker = find('.dot i');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const last = frames.length - 1;
 
@@ -155,7 +156,9 @@ const attributes = (state: Record<string, unknown>) =>
     const { at } = frames[index];
     const stage = scene.getBoundingClientRect();
     const box = (at ? find(`[data-target="${at}"]`) : find('.home')).getBoundingClientRect();
-    const x = at ? box.right + 4 : box.x + box.width / 2;
+    // Headings have no padding. Keep the dot clear of the last letter.
+    const offset = at === 'title' || at === 'welcome' ? marker.offsetWidth / 2 + 2 : 4;
+    const x = at ? box.right + offset : box.x + box.width / 2;
     const y = box.y + box.height / 2;
     dot.style.setProperty('--x', `${x - stage.x}px`);
     dot.style.setProperty('--y', `${y - stage.y}px`);
@@ -164,7 +167,7 @@ const attributes = (state: Record<string, unknown>) =>
   function render() {
     const frame = frames[index];
     const { day, look, page, mood, at, typed, pressed, turning, icon, named, fail, live, line, done } = frame;
-    Object.assign(scene.dataset, { day, look, page, mood, at, typed, pressed, turning, icon, named, fail, live });
+    Object.assign(scene.dataset, { day, look, page, mood, at, typed, pressed, turning, icon, named, fail, live, paused });
     Object.assign(document.body.dataset, { day, fail });
     find('.day').textContent = days.find(({ id }) => id === day)!.name;
     find('.caption').textContent = frame.caption;
@@ -193,13 +196,20 @@ const attributes = (state: Record<string, unknown>) =>
     schedule();
   }
 
+  // On small screens the calendar can be a full viewport below the scene.
+  function revealScene() {
+    if (scene.getBoundingClientRect().top < 0) scene.scrollIntoView({ block: 'start' });
+  }
+
   jumps.forEach(button => button.addEventListener('click', () => {
     paused = false;
     show(frames.findIndex(({ day }) => day === button.dataset.jump));
+    revealScene();
   }));
   pause.addEventListener('click', () => {
     paused = index === last ? false : !paused;
     show(index === last ? 0 : index);
+    if (!paused) revealScene();
   });
 
   // Hold the story while the visitor reads something else.
@@ -209,6 +219,7 @@ const attributes = (state: Record<string, unknown>) =>
   }, { rootMargin: '-35% 0px -35% 0px' }).observe(scene);
   new ResizeObserver(placeDot).observe(scene);
   reduced.addEventListener('change', () => show(0));
+  document.documentElement.classList.add('js');
   document.fonts.ready.then(placeDot);
   render();
 </script>

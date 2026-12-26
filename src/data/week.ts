@@ -8,12 +8,16 @@ export const steps = [
   "await I.see(heading('Welcome, Ada').wait())",
 ];
 
-const setup = `import type { StoryObj } from '@storybook/react-vite'
+const setup = `import type { Meta, StoryObj } from '@storybook/react-vite'
 import { createActor, button, heading, role } from 'kahraman'
+import { SignIn } from './SignIn'
+
+const meta = { component: SignIn } satisfies Meta<typeof SignIn>
+export default meta
 
 const I = createActor()
 
-export const SignsIn: StoryObj = {
+export const SignsIn: StoryObj<typeof meta> = {
   play: async (context) => {
     I.init(context)`;
 
