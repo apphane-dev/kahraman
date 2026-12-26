@@ -1,0 +1,159 @@
+---
+import CodeBlock from './CodeBlock.astro';
+import Copy from './Copy.astro';
+
+export const steps = [
+  "await I.see(heading('Sign in'))",
+  "await I.fill(role('textbox', 'Email'), 'ada@example.com')",
+  "await I.click(button('Continue'))",
+  "await I.waitExit(role('status'))",
+  "await I.see(heading('Welcome, Ada'))",
+];
+---
+<section id="demo" aria-label="Interactive sign-in example">
+  <div class="workspace">
+    <div class="editor" data-copy>
+      <div class="bar">
+        <span class="ts" aria-hidden="true">TS</span> SignIn.stories.ts
+        <Copy label="Copy test steps" />
+      </div>
+      <CodeBlock code={steps.join('\n')} />
+      <div class="output">
+        <span role="status" id="result">5 steps</span>
+      </div>
+    </div>
+
+    <div class="preview">
+      <div class="bar">
+        <span class="preview-label">
+          <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="18" rx="3"/><path d="M2 9h20M6 6h2m2 0h2"/>
+          </svg>
+          Preview
+        </span>
+        <select id="variant" aria-label="Change the demo interface" hidden>
+          <option value="original">Original form</option>
+          <option value="class">Rename CSS class</option>
+          <option value="name">Rename button</option>
+          <option value="heading">No welcome heading</option>
+        </select>
+        <button id="run" class="button" hidden>
+          <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path fill="currentColor" d="M1 1q0-1 1.5-.5l11 6.7q1 .8 0 1.6l-11 6.7Q1 16 1 15Z"/></svg>
+          Run test
+        </button>
+      </div>
+      <div class="stage">
+        <div class="sample">
+          <form id="signin">
+            <h2>Sign in</h2>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="off" placeholder="you@example.com" required disabled/>
+            <button type="submit" class="primary" disabled>Continue</button>
+            <code hidden>.primary → .css-1x7f2a</code>
+          </form>
+          <p id="loading" hidden>Signing in…</p>
+          <h2 id="welcome" hidden></h2>
+          <p id="missing" hidden>Welcome heading missing</p>
+          <button type="button" id="reset" hidden>Back to sign in</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Scripted demo<span> · Change the form and run the same test again.</span></p>
+</section>
+
+<script>
+  const run = document.querySelector<HTMLButtonElement>('#run')!;
+  const result = document.querySelector('#result')!;
+  const lines = [...document.querySelectorAll<HTMLElement>('#demo .line')];
+  const variant = document.querySelector<HTMLSelectElement>('#variant')!;
+  const form = document.querySelector<HTMLFormElement>('#signin')!;
+  const title = form.querySelector('h2')!;
+  const email = form.querySelector('input')!;
+  const submit = form.querySelector('button')!;
+  const loading = document.querySelector<HTMLElement>('#loading')!;
+  const welcome = document.querySelector<HTMLElement>('#welcome')!;
+  const missing = document.querySelector<HTMLElement>('#missing')!;
+  const reset = document.querySelector<HTMLButtonElement>('#reset')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, reduced.matches ? 0 : ms));
+
+  run.hidden = variant.hidden = submit.disabled = email.disabled = false;
+  function clearTrace() {
+    submit.classList.remove('mismatch');
+    lines.forEach(line => line.removeAttribute('data-state'));
+    result.textContent = '5 steps';
+  }
+
+  function restart() {
+    form.reset();
+    form.hidden = false;
+    loading.hidden = welcome.hidden = missing.hidden = reset.hidden = true;
+    submit.className = variant.value === 'class' ? 'css-1x7f2a' : 'primary';
+    form.querySelector('code')!.hidden = variant.value !== 'class';
+    submit.textContent = variant.value === 'name' ? 'Next' : 'Continue';
+    clearTrace();
+  }
+
+  variant.addEventListener('change', restart);
+  reset.addEventListener('click', () => {
+    restart();
+    email.focus();
+  });
+
+  async function signIn() {
+    form.hidden = true;
+    loading.hidden = false;
+    await pause(700);
+    loading.hidden = true;
+    const name = email.value.split('@')[0];
+    welcome.textContent = 'Welcome, ' + name[0].toUpperCase() + name.slice(1);
+    welcome.hidden = variant.value === 'heading';
+    missing.hidden = !welcome.hidden;
+    reset.hidden = false;
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    clearTrace();
+    variant.disabled = run.disabled = true;
+    await signIn();
+    variant.disabled = run.disabled = false;
+    reset.focus();
+  });
+
+  run.addEventListener('click', async () => {
+    restart();
+    run.disabled = variant.disabled = form.inert = reset.disabled = true;
+    const targets = [title, email, submit, loading, welcome];
+    for (const [i, target] of targets.entries()) {
+      const line = lines[i];
+      result.textContent = `Step ${i + 1} of 5`;
+      line.dataset.state = 'active';
+      target.classList.add('target');
+      if (target === email) email.value = 'ada@example.com';
+      if (target === loading) await signIn();
+      else await pause(520);
+      target.classList.remove('target');
+      if (target === submit && submit.textContent !== 'Continue') {
+        line.dataset.state = 'failed';
+        submit.classList.add('mismatch');
+        result.textContent = 'Step 3 failed · Expected “Continue”, found “Next”';
+        break;
+      }
+      if (target === welcome && welcome.hidden) {
+        line.dataset.state = 'failed';
+        result.textContent = 'Step 5 failed · Heading “Welcome, Ada” not found';
+        break;
+      }
+      line.dataset.state = 'passed';
+      if (target === welcome) {
+        result.textContent = variant.value === 'class'
+          ? '5 steps passed · Same button name, new CSS class'
+          : '5 steps passed';
+      }
+    }
+    run.disabled = variant.disabled = form.inert = reset.disabled = false;
+    if (document.activeElement === document.body) run.focus({ preventScroll: true });
+  });
+</script>

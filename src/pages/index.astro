@@ -1,66 +1,34 @@
 ---
 import '../styles/global.css';
 import CodeBlock from '../components/CodeBlock.astro';
+import Demo, { steps } from '../components/Demo.astro';
+import Copy from '../components/Copy.astro';
 import film from '../data/film.json';
 
 const GITHUB = 'https://github.com/apphane-dev/kahraman';
 const NPM = 'https://www.npmjs.com/package/kahraman';
-const README = 'https://github.com/apphane-dev/kahraman#readme';
+const README = `${GITHUB}#readme`;
 
-const heroCode = `import { createActor, button, heading, role } from 'kahraman'
+const story = `import type { StoryObj } from '@storybook/react-vite'
+import { createActor, button, heading, role } from 'kahraman'
 
 const I = createActor()
 
-export const Default = meta.story()
-Default.test('signs the user in', async (context) => {
-  I.init(context)
-  await I.see(heading('Sign in'))
-  await I.fill(role('textbox', 'Email'), 'ada@example.com')
-  await I.click(button('Continue'))
-  await I.waitExit(role('status'))
-  await I.see(heading('Welcome, Ada'))
-})`;
-
-const semanticCode = `await I.see(heading('Sign in'))
-await I.fill(role('textbox', 'Email'), 'ada@example.com')
-await I.click(button('Continue'))`;
-
-const dslCode = `heading('Dashboard')                    // getBy
-button('Save').within(role('dialog'))   // getBy, scoped
-role('status', 'Loading').wait()        // findBy
-role('listitem').all()                  // getAllBy
-role('alert').maybe()                   // queryBy`;
-
-const previewCode = `// .storybook/preview.ts
-import kahraman from 'kahraman/preview'
-
-export default {
-  ...kahraman,
-  // ...other preview config
+export const SignsIn: StoryObj = {
+  play: async (context) => {
+    I.init(context)
+    ${steps.join('\n    ')}
+  },
 }`;
 
-const extendCode = `const withPageError =
-  (error) => (I) => ({
-    seeError: async () => {
-      await I.see(heading(error.title))
-      await I.see(role('alert'))
-      await I.see(button('Try again'))
-    },
-  })
-
-const I = createActor().extend(
-  withPageError({ title: 'Something went wrong' }),
-)
-
-await I.seeError()`;
-
-const modes = [
-  ['default', 'getBy*', 'one element; throws when missing'],
-  ['.wait()', 'findBy*', 'Promise<element>'],
-  ['.all()', 'getAllBy*', 'element[]'],
-  ['.maybe()', 'queryBy*', 'element | null'],
-  ['.within(scope)', 'scoped query', 'same variant, scoped'],
-  ['.options(...)', 'query options', 'same variant'],
+const locators = [
+  ["button('Save')", 'Find a button by its accessible name.'],
+  ["text(/items? found/)", 'Match text with a regular expression.'],
+  ["role('status').wait()", 'Wait for a status message.'],
+  ["role('listitem').all()", 'Get every list item.'],
+  ["role('alert').maybe()", 'Return null if there is no alert.'],
+  ["button('Save').within(role('dialog'))", 'Limit the search to a dialog.'],
+  ["link('Docs').options({ current: 'page' })", 'Check which page is current.'],
 ];
 
 const TESTS = `${GITHUB}/blob/v0.6.0/test`;
@@ -75,40 +43,39 @@ const patterns = [
   ['Web Awesome', "I.click(role('tab', 'Billing'))", 'web-awesome.browser.ts'],
 ];
 
-const tagline = "A fake DOM can't catch what a fake DOM can't render.";
-
 const faqs = [
   {
-    q: 'Does kahraman replace Playwright or Cypress?',
-    a: "No. kahraman is an intent level actor and locator layer over the storybook/test runtime. It runs inside the browser your Storybook or Vitest setup already provides, so it composes with your runner instead of competing with it.",
+    q: 'What do I need to install?',
+    a: 'Use Node.js 22.12 or later and Storybook 9, 10 or 11. The package ships as ES modules. It uses the browser and test runner in your project.',
   },
   {
-    q: 'Does it work with Vitest?',
-    a: 'Yes. Portable stories run in Vitest browser mode with the same actor API you use in story play functions.',
+    q: 'Can I use Vitest without writing stories?',
+    a: 'Yes. In Vitest browser mode, pass your container and a userEvent.setup() instance from storybook/test to I.init(). You still need the Storybook package.',
+    link: 'plain-vitest-browser-mode',
   },
   {
-    q: 'Which renderers are supported?',
-    a: 'React, Vue, Svelte, Preact, web components, and plain HTML. kahraman reads only canvasElement and userEvent from story context, so any renderer that works with Storybook works here.',
+    q: 'Which renderers work with kahraman?',
+    a: 'React, Vue, Svelte, Preact, Web Components and plain HTML all work. The actor uses canvasElement and userEvent from the story context.',
   },
   {
-    q: 'Does it work with my UI kit?',
-    a: 'Role locators find controls by role and accessible name, whichever kit renders them. selectOption supports native selects and listboxes with options. Locators do not search inside shadow roots.',
+    q: 'What happens when a step fails?',
+    a: 'The error shows up to 15 recent steps and marks the one that failed. The stack starts at the line in your story or page actor. The optional diagnostics addon shortens the list of possible matches.',
+    link: 'failure-diagnostics',
   },
   {
-    q: 'Why a real browser instead of jsdom?',
-    a: 'A real browser lays out, focuses, and paints. Accessibility behavior only means something where rendering actually happens, and that is where your tests should run.',
+    q: 'Can I write my own steps?',
+    a: 'Yes. Use I.extend() to group actions into a method like I.signIn(). The trace shows each action under the method that called it.',
+    link: 'page-actors',
   },
   {
-    q: 'Does kahraman supply Storybook or a browser?',
-    a: 'No. Storybook 9 or newer is the peer dependency, and kahraman uses the browser provider your setup already has.',
+    q: 'Where can I see a full project?',
+    a: 'The setup guide links to two working projects. Explore how their stories handle routing, mock requests and different screen sizes.',
+    link: 'real-world-setups',
   },
   {
-    q: 'How do I install it?',
-    a: 'Run npm install --save-dev kahraman. It is ESM only and needs Node 22.12 or newer.',
-  },
-  {
-    q: 'Can I add my own steps?',
-    a: 'Yes. I.extend(…) adds narrowly scoped page vocabulary such as seeError(), built from the same accessible primitives.',
+    q: 'Is there a skill for coding agents?',
+    a: 'Yes. The kahraman-storybook-testing skill covers writing and reviewing interaction tests and diagnosing failures.',
+    link: 'ai-agent-skill',
   },
 ];
 
@@ -129,13 +96,15 @@ const faqSchema = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>kahraman — accessibility first test actor &amp; locator DSL for Storybook</title>
+    <title>kahraman — Interaction tests for Storybook and Vitest</title>
+    <link rel="canonical" href="https://kahraman.apphane.dev/" />
+    <link rel="preload" href="/brand/fonts/SpaceGrotesk-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <meta
       name="description"
       content="kahraman gives Storybook and Vitest browser tests a small I.see / I.click actor and a fluent locator DSL built on roles, accessible names, and visible text."
     />
-    <meta property="og:title" content="kahraman — accessibility first Storybook test actor &amp; locator DSL" />
-    <meta property="og:description" content="Accessibility first tests that read like a user's story. A fluent locator DSL, small on purpose." />
+    <meta property="og:title" content="kahraman — Interaction tests for Storybook and Vitest" />
+    <meta property="og:description" content="Find controls by role and accessible name. Follow each step from the first click to the final assertion." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://kahraman.apphane.dev/" />
     <meta property="og:image" content="https://kahraman.apphane.dev/brand/social.png" />
@@ -150,512 +119,155 @@ const faqSchema = {
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <!-- NAV -->
-    <header class="nav">
-      <div class="wrap">
-        <a class="brand" href="/">
-          <img class="brand-mark" src="/brand/mark.svg" width="36" height="36" alt="" />kahraman
-          <span class="gloss">Turkish for “hero”</span>
+    <header>
+      <div class="wrap masthead">
+        <a class="brand" href="/" aria-label="kahraman home">
+          <img src="/brand/logo.svg" alt="kahraman" width="160" height="32" />
         </a>
-        <nav class="nav-links" aria-label="Primary">
+        <nav aria-label="Main">
+          <a href="#demo">Playground</a>
+          <a href="#patterns">Examples</a>
           <a href="#film">Film</a>
-          <a href="#contrast">Why</a>
-          <a href="#dsl">The DSL</a>
-          <a href="#fit">Where it runs</a>
-          <a href={README}>Docs</a>
-          <a class="ghost-btn" href={GITHUB}>GitHub ↗</a>
+          <a href="#faq">FAQ</a>
         </nav>
+        <div class="external">
+          <a href={README}>Docs <span aria-hidden="true">↗</span></a>
+          <a class="github" href={GITHUB}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.1.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.85 1.24 1.85 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.31.76-1.61-2.67-.3-5.48-1.33-5.48-5.93 0-1.31.47-2.38 1.24-3.22-.12-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.18.78.84 1.24 1.91 1.24 3.22 0 4.61-2.82 5.62-5.49 5.92.43.37.82 1.1.82 2.22v3.31c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/>
+            </svg>
+            GitHub
+          </a>
+        </div>
       </div>
     </header>
 
     <main id="main" tabindex="-1">
-      <!-- HERO -->
-      <section class="hero">
-        <div class="wrap hero-grid">
-          <div data-reveal>
-            <span class="eyebrow">Storybook interaction testing · accessibility first</span>
-            <h1>
-              Tests that read<br />like a user's story.
-            </h1>
-            <p class="hero-lead">
-              kahraman gives Storybook and Vitest browser tests a small
-              <strong>I.see(…) / I.click(…)</strong> actor and a fluent locator DSL
-              built on roles, accessible names, and visible text. Every step runs
-              against your story rendered in a <strong>real browser</strong>, not a
-              jsdom imitation, so the test sees what the user sees, and inaccessible
-              UI fails where it should.
-            </p>
-            <div class="cta-row">
-              <span class="install">
-                <span class="prompt">$</span>
-                <span class="cmd">npm install --save-dev kahraman</span>
-              </span>
-            </div>
-            <div class="cta-row">
-              <a class="btn btn-primary" href={README}>Read the guide</a>
-              <a class="btn btn-ghost" href="#film">Watch the film</a>
-            </div>
-            <div class="hero-meta">
-              <span>ESM only</span>
-              <span>Node ≥ 22.12</span>
-              <span>storybook ≥ 9</span>
-              <span>MIT</span>
-            </div>
-          </div>
-
-          <!-- Signature: the synchronized trio (code · canvas · step trace) -->
-          <div class="showcase" data-reveal>
-            <div class="panel code-panel">
-              <div class="panel-bar">
-                <span class="dot live"></span><span class="dot"></span><span class="dot"></span>
-                <span class="title">sign-in.stories.ts</span>
-              </div>
-              <CodeBlock code={heroCode} lang="ts" />
-            </div>
-            <div class="trio-lower">
-              <div class="panel">
-                <div class="panel-bar"><span class="dot live"></span><span class="title">story canvas</span></div>
-                <div class="canvas" aria-hidden="true">
-                  <p>Welcome, Ada</p>
-                  <span class="field-label">Email</span>
-                  <span class="input focus">ada@example.com</span>
-                  <span class="fake-btn">Continue</span>
-                </div>
-              </div>
-              <div class="panel">
-                <div class="panel-bar"><span class="dot live"></span><span class="title">step trace</span></div>
-                <div class="trace">
-                  <div class="row ok"><span class="mark">✔</span><span class="step">I.see(<span class="call">heading</span> <span class="arg">"Sign in"</span>)</span></div>
-                  <div class="row ok"><span class="mark">✔</span><span class="step">I.fill(<span class="call">role</span> · textbox <span class="arg">"Email"</span>)</span></div>
-                  <div class="row ok"><span class="mark">✔</span><span class="step">I.click(<span class="call">button</span> <span class="arg">"Continue"</span>)</span></div>
-                  <div class="row ok"><span class="mark">✔</span><span class="step">I.waitExit(<span class="call">role</span> <span class="arg">"status"</span>)</span></div>
-                  <div class="row ok"><span class="mark">✔</span><span class="step">I.see(<span class="call">heading</span> <span class="arg">"Welcome, Ada"</span>)</span></div>
-                </div>
+      <div class="wrap">
+        <section class="hero">
+          <div>
+            <h1>Test what<br/><span>users see.</span></h1>
+            <p>Write Storybook and Vitest browser tests as the steps a user takes. Find elements by role, accessible name, or text.</p>
+            <div class="actions">
+              <a class="button" href="#start">Get started <span aria-hidden="true">→</span></a>
+              <div class="install" data-copy>
+                <code>npm i -D kahraman</code>
+                <Copy label="Copy install command" />
               </div>
             </div>
           </div>
-        </div>
-      </section>
+          <img src="/actor.svg" alt="" width="600" height="478" fetchpriority="high" />
+        </section>
 
-      <!-- The film is first-party media, not a release-download redirect. -->
-      <section class="section film-section" id="film" aria-labelledby="film-title">
-        <div class="wrap">
-          <div class="film-heading">
-            <div class="section-head">
-              <span class="eyebrow">See it in motion</span>
-              <h2 class="section-title" id="film-title">{film.title}</h2>
-              <p class="section-lead" id="film-description">
-                Follow the actor from a named button to a sign-in test and its step trace.
-                {film.seconds} seconds. Silent, with no autoplay.
-              </p>
-            </div>
-            <img class="film-mark" src="/brand/mark-cobalt.svg" width="88" height="88" alt="" loading="lazy" />
-          </div>
-          <figure class="film-player">
-            <video
-              controls
-              playsinline
-              muted
-              preload="metadata"
-              poster={film.poster}
-              width={film.width}
-              height={film.height}
-              aria-labelledby="film-title"
-              aria-describedby="film-description"
-            >
-              <source src={film.src} type="video/mp4" />
-              Your browser does not support inline video. <a href={film.src}>Download the silent film</a>.
-            </video>
-            <figcaption>
-              <span>{film.seconds}s · Full HD · No audio</span>
-              <a href={film.src} download>Download MP4</a>
-            </figcaption>
-          </figure>
-          <details class="film-summary">
-            <summary>Read the film summary</summary>
-            <ol>
-              <li>Create one actor with <code>const I = createActor()</code>. Use <code>I.see</code>, <code>I.fill</code>, <code>I.click</code>, and <code>I.waitExit</code>.</li>
-              <li>Find a button by its role and accessible name, <code>button('Continue')</code>.</li>
-              <li>Run the sign-in journey from the example above, then check <code>heading('Welcome, Ada')</code>.</li>
-              <li>If a step fails, the trace identifies the call and points to the line in your story.</li>
-              <li>The same actor reads <code>canvasElement</code> and <code>userEvent</code> across React, Vue, and Svelte.</li>
-              <li>Install with <code>npm install --save-dev kahraman</code>.</li>
-            </ol>
-          </details>
-        </div>
-      </section>
+        <Demo />
 
-      <!-- TAGLINE REVEAL -->
-      <section class="section tagline-section" aria-label="Core idea">
-        <div class="wrap">
-          <p class="tagline">
-            {tagline.split(' ').map((word) => <span class="w">{word}{' '}</span>)}
-          </p>
-        </div>
-      </section>
+        <section id="start" class="chapter split">
+          <div>
+            <h2>Your first test.</h2>
+            <p>Install kahraman in a Storybook project. Add this example to your sign-in story. Use your framework’s <code>StoryObj</code> type. Connect the actor to the component with <code>I.init(context)</code>.</p>
+            <div class="install" data-copy>
+              <code>npm install --save-dev kahraman</code>
+              <Copy label="Copy npm command" />
+            </div>
+            <p>Open the story. The Interactions panel shows each call as a step. If a step fails, the trace points to the line in your story.</p>
+            <a class="more" href={`${GITHUB}#getting-started`}>Read the setup guide ↗</a>
+          </div>
+          <div class="editor" data-copy>
+            <div class="bar"><span class="ts" aria-hidden="true">TS</span> SignIn.stories.ts <Copy label="Copy story code" /></div>
+            <CodeBlock code={story}/>
+          </div>
+        </section>
 
-      <!-- CONTRAST -->
-      <section class="section" id="contrast">
-        <div class="wrap">
-          <div class="section-head" data-reveal>
-            <span class="eyebrow">Selectors describe markup · kahraman describes intent</span>
-            <h2 class="section-title">Address the UI as a user would.</h2>
-            <p class="section-lead">
-              CSS selectors and test IDs describe implementation. kahraman locators
-              describe what a person can perceive: a button named “Continue,” a
-              textbox named “Email,” a heading named “Welcome, Ada.”
-            </p>
+        <section class="chapter split" id="dsl">
+          <div id="contrast">
+            <h2>Find it by name.</h2>
+            <p>A button can change its CSS class and keep its name. A locator like <code>button('Save')</code> still finds it. Remove the accessible name and the test tells you exactly what went missing.</p>
+            <a class="more" href={`${GITHUB}#locators`}>Explore locators ↗</a>
           </div>
-          <div class="contrast-grid" data-reveal>
-            <div class="panel">
-              <div class="panel-bar"><span class="dot"></span><span class="title">coupled to implementation</span></div>
-              <div class="brittle">
-                <span class="strike">page.click('[data-testid="btn-4f2a"]')</span>
-                <span class="strike">page.waitForSelector('.MuiBox-root &gt; div:nth-child(3)')</span>
-                <span class="strike">wrapper.find('.btn--primary').exists()</span>
-                <span class="cap">Breaks on refactor. A screen reader can't read any of it.</span>
-              </div>
-            </div>
-            <div class="panel good">
-              <div class="panel-bar"><span class="dot live"></span><span class="title">perceivable, resilient</span></div>
-              <CodeBlock code={semanticCode} lang="ts" />
-            </div>
-          </div>
-          <p class="rationale" data-reveal>
-            If you can't target an element by its role or name, neither can assistive tech.
-          </p>
-        </div>
-      </section>
+          <dl>
+            {locators.map(([query, meaning]) => (
+              <div><dt><code>{query}</code></dt><dd>{meaning}</dd></div>
+            ))}
+          </dl>
+        </section>
 
-      <!-- DSL -->
-      <section class="section" id="dsl">
-        <div class="wrap">
-          <div class="section-head" data-reveal>
-            <span class="eyebrow">The locator DSL</span>
-            <h2 class="section-title">A fluent locator DSL. Small on purpose.</h2>
-            <p class="section-lead">
-              The public locator surface stays deliberately narrow. Refine a semantic
-              query without abandoning its intent: wait for it, collect all matches,
-              make a lookup nullable, scope it to a region, or pass Testing Library options.
-            </p>
-          </div>
-          <div class="dsl-grid" data-reveal>
-            <div class="panel">
-              <div class="panel-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">locators.ts</span></div>
-              <CodeBlock code={dslCode} lang="ts" />
-            </div>
-            <table class="mode-table">
-              <caption>Fluent form → Testing Library mode</caption>
-              <thead>
-                <tr><th>kahraman</th><th>mode</th><th>result</th></tr>
-              </thead>
-              <tbody>
-                {modes.map(([form, mode, result]) => (
-                  <tr>
-                    <td><code>{form}</code></td>
-                    <td><code>{mode}</code></td>
-                    <td class="result">{result}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- UI PATTERNS -->
-      <section class="section" id="patterns">
-        <div class="wrap">
-          <div class="section-head" data-reveal>
-            <span class="eyebrow">Tested in Chromium</span>
-            <h2 class="section-title">Eight UI libraries, one actor.</h2>
-            <p class="section-lead">
-              Each example links to a test suite that runs real components.
-              The <a href={`${TESTS}/kits/scenarios.ts`}>shared scenarios</a> check controls
-              alone and together on a page. For Web Awesome, the actor can reach tabs
-              and a native select. It cannot reach controls inside shadow roots.
-            </p>
-          </div>
-          <table class="mode-table" data-reveal>
-            <caption>Example steps by library</caption>
-            <thead>
-              <tr><th>library</th><th>step</th><th>checked by</th></tr>
-            </thead>
-            <tbody>
-              {patterns.map(([library, step, file]) => (
-                <tr>
-                  <td>{library}</td>
-                  <td><code>{step}</code></td>
-                  <td class="result"><a href={`${TESTS}/${file}`} aria-label={`Tests for ${library}`}>test ↗</a></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- CAPABILITIES -->
-      <section class="section">
-        <div class="wrap">
-          <div class="section-head" data-reveal>
-            <span class="eyebrow">The actor</span>
-            <h2 class="section-title">Intent level actions for real interaction tests.</h2>
-            <p class="section-lead">
-              One actor, initialized from a story context, expresses the whole journey:
-              assertions, interactions, stabilization, and extraction, in causal order.
-            </p>
-          </div>
-          <div class="cards" data-reveal>
-            <div class="card">
-              <h3>Assert</h3>
-              <div class="tokens">
-                <span class="tok">see</span><span class="tok">dontSee</span><span class="tok">seeInField</span><span class="tok">seeChecked</span><span class="tok">seeDisabled</span><span class="tok">seeAttribute</span>
-              </div>
-            </div>
-            <div class="card">
-              <h3>Interact</h3>
-              <div class="tokens">
-                <span class="tok">click</span><span class="tok">fill</span><span class="tok">clear</span><span class="tok">selectOption</span><span class="tok">press</span>
-              </div>
-            </div>
-            <div class="card">
-              <h3>Stabilize</h3>
-              <div class="tokens">
-                <span class="tok">waitExit</span><span class="tok">.wait()</span><span class="tok">retryTo</span><span class="tok">tryTo</span>
-              </div>
-            </div>
-            <div class="card">
-              <h3>Scope &amp; extract</h3>
-              <div class="tokens">
-                <span class="tok">within</span><span class="tok">grabTextFrom</span><span class="tok">grabTextFromAll</span>
-              </div>
-            </div>
-            <div class="card">
-              <h3>Report together</h3>
-              <div class="tokens">
-                <span class="tok">hopeThat</span><span class="tok">hopeThat.noErrors()</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- FAILURES -->
-      <section class="section">
-        <div class="wrap split">
-          <div data-reveal>
-            <span class="eyebrow">Diagnostics</span>
-            <h2 class="section-title">Readable failures, not a wall of internals.</h2>
-            <p class="section-lead">
-              When a step fails, kahraman appends the complete ✔ / ✖ step trace and
-              retargets the stack to your story or page actor. Add the optional
-              <code>kahraman/preview</code> annotation to trim enormous Testing Library
-              role listings down to the relevant near misses and a capped DOM excerpt.
-            </p>
-            <div class="panel" style="margin-top:24px">
-              <div class="panel-bar"><span class="dot live"></span><span class="title">preview.ts</span></div>
-              <CodeBlock code={previewCode} lang="ts" />
-            </div>
-          </div>
-          <div class="panel" data-reveal>
-            <div class="panel-bar"><span class="dot"></span><span class="title">actor error · step trace</span></div>
-            <div class="trace">
-              <div class="row ok"><span class="mark">✔</span><span class="step">I.see(<span class="call">heading</span> <span class="arg">"Sign in"</span>)</span></div>
-              <div class="row ok"><span class="mark">✔</span><span class="step">I.fill(<span class="call">role</span> · textbox <span class="arg">"Email"</span>)</span></div>
-              <div class="row ok"><span class="mark">✔</span><span class="step">I.click(<span class="call">button</span> <span class="arg">"Continue"</span>)</span></div>
-              <div class="row ok"><span class="mark">✔</span><span class="step">I.waitExit(<span class="call">role</span> <span class="arg">"status"</span>)</span></div>
-              <div class="row bad"><span class="mark">✖</span><span class="step">I.see(<span class="call">heading</span> <span class="arg">"Welcome, Ada"</span>)</span></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- FIT -->
-      <section class="section" id="fit">
-        <div class="wrap split">
-          <div data-reveal>
-            <span class="eyebrow">Where it runs</span>
-            <h2 class="section-title">Built for the Storybook browser testing loop.</h2>
-            <p class="section-lead">
-              kahraman is a small intent level layer over the <code>storybook/test</code>
-              runtime. It reads only <code>canvasElement</code> and <code>userEvent</code>
-              from story context, so it stays renderer agnostic.
-            </p>
-            <div class="chips" aria-label="Supported renderers">
-              <span class="chip">React</span><span class="chip">Vue</span><span class="chip">Svelte</span>
-              <span class="chip">Preact</span><span class="chip">Web Components</span><span class="chip">HTML</span>
-            </div>
-          </div>
-          <ul class="fit-list" data-reveal>
-            <li><span>Storybook story <strong>play</strong> functions and story tests.</span></li>
-            <li><span>Portable stories with <strong>Vitest browser mode</strong>.</span></li>
-            <li><span><strong>ESM only</strong>, with Storybook 9+ as the peer dependency.</span></li>
-            <li><span>Installs from <strong>npm</strong> or vendors through <strong>jsrepo</strong>.</span></li>
-            <li><span>Doesn't supply Storybook, MSW, routing, or a browser provider. It uses yours.</span></li>
-          </ul>
-        </div>
-
-        <div class="wrap" style="margin-top:48px">
-          <p class="section-lead" data-reveal style="max-width:46rem">
-            jsdom made sense when real browsers were slow and flaky in CI. That
-            bill came down. Vitest browser mode runs your stories in an actual
-            browser cheaply enough to do it by default. jsdom still fits pure
-            logic, but for UI, there's little reason left to assert against a DOM
-            that never lays out, focuses, or paints.
-          </p>
-        </div>
-      </section>
-
-      <!-- EXTEND + AGENTS + REFS -->
-      <section class="section">
-        <div class="wrap split">
-          <div data-reveal>
-            <span class="eyebrow">Extend it in your app's language</span>
-            <h2 class="section-title">Keep mechanics reusable. Keep journeys readable.</h2>
-            <p class="section-lead">
-              kahraman ships the generic actor and locator DSL. Add narrowly scoped
-              page vocabulary with <code>I.extend(…)</code> — <code>seeError()</code>,
-              <code>selectCountry()</code> — built from the same accessible primitives.
-            </p>
-            <p class="section-lead" style="margin-top:16px">
-              <strong style="color:var(--cream)">Readable for humans. Writable for agents.</strong>
-              Declarative steps are a format coding agents can follow, and the repo
-              ships the <code>kahraman-storybook-testing</code> skill.
-            </p>
-            <div class="cta-row">
-              <span class="install"><span class="prompt">$</span><span class="cmd">npx skills add apphane-dev/kahraman --skill kahraman-storybook-testing</span></span>
-            </div>
-          </div>
-          <div class="panel" data-reveal>
-            <div class="panel-bar"><span class="dot"></span><span class="title">pageActor.ts</span></div>
-            <CodeBlock code={extendCode} lang="ts" />
-          </div>
-        </div>
-
-        <div class="wrap" style="margin-top:48px">
-          <div class="section-head" style="margin-bottom:24px" data-reveal>
-            <span class="eyebrow">Seen in production stories</span>
-            <h2 class="section-title">See the style in working setups.</h2>
-          </div>
-          <div class="refs" data-reveal>
-            <a class="ref" href="https://github.com/apphane-dev/karkas/tree/main/.storybook">
-              <span class="name">karkas</span>
-              <span class="path">apphane-dev/karkas/.storybook</span>
-              <span class="desc">Application integration stories with MSW, routing, and viewport aware browser tests.</span>
-            </a>
-            <a class="ref" href="https://github.com/reatom/reatom/tree/main/packages/admin/.storybook">
-              <span class="name">Reatom admin</span>
-              <span class="path">reatom/packages/admin/.storybook</span>
-              <span class="desc">Adapter, preview factory, browser test setup, viewports, and a local testing guide.</span>
-            </a>
-          </div>
-          <p class="section-lead" style="margin-top:16px" data-reveal>
-            Examples, not mandatory templates. Adopt only the parts your own Storybook setup supports.
-          </p>
-        </div>
-      </section>
-
-      <!-- FAQ -->
-      <section class="section" id="faq">
-        <div class="wrap">
-          <div class="section-head" data-reveal>
-            <span class="eyebrow">Questions</span>
-            <h2 class="section-title">Frequently asked.</h2>
-            <p class="section-lead">
-              Short answers to what people ask before installing.
-            </p>
-          </div>
-          <div class="faq-list" data-reveal>
-            {faqs.map((f) => (
-              <div class="faq-item">
-                <h3>{f.q}</h3>
-                <p>{f.a}</p>
-              </div>
+        <section class="chapter" id="patterns">
+          <h2>Eight UI libraries, one actor.</h2>
+          <p id="fit">Explore the <a href={`${TESTS}/kits/scenarios.ts`}>shared scenarios</a> or open a library’s Chromium tests. With Web Awesome, the actor can reach tabs and a native select. Locators cannot search inside shadow roots.</p>
+          <div class="examples">
+            {patterns.map(([library, step, file]) => (
+              <a href={`${TESTS}/${file}`}>
+                <strong>{library}</strong><code>{step}</code>
+                <span aria-hidden="true">↗</span>
+              </a>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- FINAL CTA -->
-      <section class="final">
-        <div class="wrap">
-          <span class="eyebrow">Get started</span>
-          <h2>Make the accessible path the easy path.</h2>
-          <p class="section-lead">
-            Install kahraman, initialize one actor in a story, and write the next test
-            in the language of roles, names, actions, and visible outcomes.
-          </p>
-          <div class="cta-row">
-            <span class="install"><span class="prompt">$</span><span class="cmd">npm install --save-dev kahraman</span></span>
+        <section class="chapter split" id="film" aria-labelledby="film-title">
+          <div>
+            <h2 id="film-title">{film.title}</h2>
+            <p id="film-description">Watch the actor find a button by name, run a sign-in test, and trace a failed step. The film runs for {film.seconds} seconds without sound.</p>
           </div>
-          <div class="cta-row">
-            <a class="btn btn-primary" href={NPM}>View on npm ↗</a>
-            <a class="btn btn-ghost" href={GITHUB}>GitHub ↗</a>
+          <div>
+            <figure>
+              <video
+                controls
+                playsinline
+                muted
+                preload="metadata"
+                poster={film.poster}
+                width={film.width}
+                height={film.height}
+                aria-labelledby="film-title"
+                aria-describedby="film-description"
+              >
+                <source src={film.src} type="video/mp4" />
+                Your browser does not support inline video. <a href={film.src}>Download the silent film</a>.
+              </video>
+              <figcaption>
+                <span>{film.seconds}s · Full HD · No audio</span>
+                <a href={film.src} download>Download MP4</a>
+              </figcaption>
+            </figure>
+            <details class="film-summary">
+              <summary>Read the film summary</summary>
+              <ol>
+                <li>Create one actor with <code>const I = createActor()</code>. Use <code>I.see</code>, <code>I.fill</code>, <code>I.click</code>, and <code>I.waitExit</code>.</li>
+                <li>Find a button by its role and accessible name, <code>button('Continue')</code>.</li>
+                <li>Run the sign-in test, then check <code>heading('Welcome, Ada')</code>.</li>
+                <li>If a step fails, the trace identifies the call and points to the line in your story.</li>
+                <li>The same actor reads <code>canvasElement</code> and <code>userEvent</code> across React, Vue, and Svelte.</li>
+                <li>Install with <code>npm install --save-dev kahraman</code>.</li>
+              </ol>
+            </details>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section id="faq" class="chapter split">
+          <h2>Questions.</h2>
+          <div>
+            {faqs.map(({ q, a, link }) => (
+              <details>
+                <summary>{q}</summary>
+                <p>{a} {link && <a href={`${GITHUB}#${link}`}>Read more ↗</a>}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
     </main>
-
-    <!-- FOOTER -->
-    <footer class="footer">
+    <footer>
       <div class="wrap">
-        <span class="lic">
-          <img class="footer-mark" src="/brand/mark.svg" width="28" height="28" alt="" loading="lazy" />
-          <b>kahraman</b> · a house tool from <a href="https://apphane.dev/">apphane</a> — small, sharp tools · MIT
-        </span>
-        <nav class="foot-links" aria-label="Footer">
+        <a href="/" class="brand"><img src="/brand/logo.svg" width="146" height="29" loading="lazy" alt="kahraman" /></a>
+        <span>Turkish for “hero”. Made by <a href="https://apphane.dev/">apphane</a>.</span>
+        <nav aria-label="Footer">
+          <a href={README}>Docs</a>
           <a href={GITHUB}>GitHub</a>
           <a href={NPM}>npm</a>
-          <a href={README}>Docs &amp; API</a>
-          <a href="https://github.com/apphane-dev/kahraman/blob/main/LICENSE">License</a>
+          <a href={`${GITHUB}/blob/main/LICENSE`}>MIT</a>
         </nav>
       </div>
     </footer>
-
-    <script>
-      (() => {
-      // Feature-detect before enabling any JS-gated CSS state: without the
-      // API the no-JS fallback keeps every element visible.
-      if (!('IntersectionObserver' in window)) return;
-
-      document.documentElement.classList.add('js');
-
-      const revealObserver = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              revealObserver.unobserve(entry.target);
-            }
-          }
-        },
-        { threshold: 0.15 }
-      );
-      document.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
-
-      // Tagline reveal: words activate one at a time as they cross a trigger line.
-      const wordObserver = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('on');
-              wordObserver.unobserve(entry.target);
-            }
-          }
-        },
-        { rootMargin: '0px 0px -35% 0px' }
-      );
-      const triggerLine = () => window.innerHeight * 0.65; // rootMargin -35%
-      document.querySelectorAll('.tagline .w').forEach((word, i) => {
-        if (word.getBoundingClientRect().top < triggerLine()) {
-          // Already above the reveal trigger on load: accessible immediately.
-          word.classList.add('on');
-          return;
-        }
-        word.style.transitionDelay = `${Math.min(i * 70, 700)}ms`;
-        wordObserver.observe(word);
-      });
-      })();
-    </script>
   </body>
 </html>

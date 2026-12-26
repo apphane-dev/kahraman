@@ -1,28 +1,27 @@
 import type { ComponentProps } from 'astro/types';
 import type { Code } from 'astro:components';
 
-// Paper, ink, and cobalt, matching the canonical I. identity.
 export const kahramanTheme = {
-  name: 'kahraman-paper',
-  type: 'light',
+  name: 'kahraman-ink',
+  type: 'dark',
   colors: {
-    'editor.background': '#fcfbf7',
-    'editor.foreground': '#111111',
+    'editor.background': '#19191c',
+    'editor.foreground': '#faf9f5',
   },
   settings: [
-    { settings: { foreground: '#111111', background: '#fcfbf7' } },
-    { scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: '#5b574f', fontStyle: 'normal' } },
-    { scope: ['keyword', 'storage.type', 'storage.modifier', 'keyword.control'], settings: { foreground: '#2438f5' } },
-    { scope: ['keyword.operator'], settings: { foreground: '#5b574f' } },
-    { scope: ['entity.name.function', 'support.function', 'meta.function-call'], settings: { foreground: '#2438f5' } },
-    { scope: ['variable.other.property', 'meta.property.object'], settings: { foreground: '#111111' } },
-    { scope: ['string', 'string.quoted', 'string.template', 'punctuation.definition.string'], settings: { foreground: '#276437' } },
-    { scope: ['string.regexp', 'constant.other.character-class'], settings: { foreground: '#9a3b12' } },
-    { scope: ['constant.numeric', 'constant.language', 'constant.language.boolean'], settings: { foreground: '#9a3b12' } },
-    { scope: ['variable', 'variable.other.readwrite', 'meta.definition.variable'], settings: { foreground: '#111111' } },
-    { scope: ['variable.language', 'variable.language.this'], settings: { foreground: '#2438f5', fontStyle: 'normal' } },
-    { scope: ['entity.name.type', 'support.type', 'entity.name.class'], settings: { foreground: '#2438f5' } },
-    { scope: ['punctuation', 'meta.brace', 'punctuation.accessor'], settings: { foreground: '#5b574f' } },
-    { scope: ['variable.parameter'], settings: { foreground: '#111111' } },
+    { settings: { foreground: '#faf9f5', background: '#19191c' } },
+    { scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: '#c4c4ca', fontStyle: 'normal' } },
+    { scope: ['keyword', 'storage.type', 'storage.modifier', 'keyword.control'], settings: { foreground: '#f4a8d9' } },
+    { scope: ['keyword.operator'], settings: { foreground: '#c4c4ca' } },
+    { scope: ['entity.name.function', 'support.function', 'meta.function-call'], settings: { foreground: '#a6b0ff' } },
+    { scope: ['variable.other.property', 'meta.property.object'], settings: { foreground: '#faf9f5' } },
+    { scope: ['string', 'string.quoted', 'string.template', 'punctuation.definition.string'], settings: { foreground: '#b6e3aa' } },
+    { scope: ['string.regexp', 'constant.other.character-class'], settings: { foreground: '#ffbd87' } },
+    { scope: ['constant.numeric', 'constant.language', 'constant.language.boolean'], settings: { foreground: '#ffbd87' } },
+    { scope: ['variable', 'variable.other.readwrite', 'meta.definition.variable'], settings: { foreground: '#faf9f5' } },
+    { scope: ['variable.language', 'variable.language.this'], settings: { foreground: '#a6b0ff', fontStyle: 'normal' } },
+    { scope: ['entity.name.type', 'support.type', 'entity.name.class'], settings: { foreground: '#a6b0ff' } },
+    { scope: ['punctuation', 'meta.brace', 'punctuation.accessor'], settings: { foreground: '#c4c4ca' } },
+    { scope: ['variable.parameter'], settings: { foreground: '#faf9f5' } },
   ],
 } satisfies NonNullable<ComponentProps<typeof Code>['theme']>;
