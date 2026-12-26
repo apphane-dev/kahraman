@@ -19,7 +19,7 @@ export const steps = [
       </div>
       <CodeBlock code={steps.join('\n')} />
       <div class="output">
-        <span role="status" id="result">5 steps</span>
+        <span aria-live="polite" aria-atomic="true" id="result">5 steps</span>
       </div>
     </div>
 
@@ -51,7 +51,7 @@ export const steps = [
             <button type="submit" class="primary" disabled>Continue</button>
             <code hidden>.primary → .css-1x7f2a</code>
           </form>
-          <p id="loading" hidden>Signing in…</p>
+          <p id="loading" role="status" hidden>Signing in…</p>
           <h2 id="welcome" hidden></h2>
           <p id="missing" hidden>Welcome heading missing</p>
           <button type="button" id="reset" hidden>Back to sign in</button>

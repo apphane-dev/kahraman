@@ -56,7 +56,7 @@ const stars = [
   <div class="cue" hidden>
     <div>
       <code>await I.<b>click</b>(button(<span>'Light the lamp'</span>))</code>
-      <p role="status">Pull off the name tag, then play the scene.</p>
+      <p aria-live="polite" aria-atomic="true">Pull off the name tag, then play the scene.</p>
     </div>
     <div class="props">
       <button id="paint" aria-pressed="false">Repaint</button>
@@ -292,7 +292,7 @@ const stars = [
     color: #301731; background: #fff2c6; padding: 12px 22px;
     border: 4px double; font-size: clamp(20px, 2.5vw, 48px);
   }
-  [data-scene="sailing"] .ship, [data-scene="landed"] .ship { left: 51%; transition-duration: 2.1s }
+  [data-scene="sailing"] .ship, [data-scene="landed"] .ship { left: var(--landing, 49%); transition-duration: 2.1s }
   [data-scene="sailing"] .beam, [data-scene="landed"] .beam { opacity: 1 }
   .fog {
     position: absolute;
@@ -380,7 +380,7 @@ const stars = [
     .sky i { scale: .6 }
     .sky i:nth-child(n+14), .sky i:nth-child(10), .sky i:nth-child(9), .sky i:nth-child(2) { display: none }
     .island { width: 26%; right: 9% }
-    .ship { width: 24%; left: 13% }
+    .ship { width: 24%; left: 13%; --landing: 43% }
     .harbour { --wave: 10vw; height: 34vw }
     #tag { font-size: 12px; padding: 6px 8px }
     .hanging.left { left: 14%; top: 39% }
@@ -406,8 +406,7 @@ const stars = [
     .east { left: auto; right: -5% }
     .island { width: 36%; right: 7% }
     .harbour { height: 42vw; --wave: 13vw }
-    .ship { width: 31%; left: 10% }
-    #theatre:is([data-scene="sailing"],[data-scene="landed"]) .ship { left: 33% }
+    .ship { width: 31%; left: 10%; --landing: min(33%, 44% - 50px) }
     #landed { left: 9%; bottom: 50%; font-size: 4.2vw; padding: 4px; max-width: 24% }
     #tag { padding: 5px 6px; font-size: 11px }
     #tag::before { width: 20px; height: 20px }
