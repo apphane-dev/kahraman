@@ -36,6 +36,8 @@ test('published video is exactly the reviewed, silent release', async () => {
 
 test('brand images and local fonts are part of the static deployment', async () => {
   for (const asset of ['favicon.svg', 'actor.svg', 'brand/logo.svg', 'brand/mark.svg', 'brand/mark-cobalt.svg', 'brand/social.png',
+    'theatre/curtain.svg', 'theatre/moon.svg', 'theatre/ship.svg', 'theatre/waves.svg', 'theatre/trim.svg', 'theatre/grain.webp',
+    'brand/fonts/fraunces-latin-full-normal.woff2', 'brand/fonts/fraunces-latin-full-italic.woff2',
     'brand/video-poster.jpg', 'brand/tokens.css', 'brand/fonts/SpaceGrotesk-Regular.woff2',
     'brand/fonts/SpaceGrotesk-Bold.woff2', 'brand/fonts/IBMPlexMono-Regular.woff2']) {
     assert.ok((await readFile(new URL(asset, root))).length > 0, `${asset} is missing`);

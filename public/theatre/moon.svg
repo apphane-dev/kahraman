@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 188" stroke="#3b2543" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <path d="M1 0v6" stroke-width="1.3" opacity=".6"/>
+    </pattern>
+  </defs>
+  <path d="M119 10C-36-16-29 193 99 180Q149 174 164 129Q124 164 87 130Q76 123 79 113L85 107 81 103 85 100 80 95Q93 92 87 86C59 54 77 20 119 10Z" fill="#ffd065" stroke-width="2"/>
+  <path d="M118 10C-4 9-5 176 114 171C-10 220-53-16 118 10" fill="url(#shade)" stroke="none"/>
+  <path d="M116 11C24 23 43 171 142 146Q112 158 89 139T69 111Q51 31 116 11" fill="#fff1a7" stroke="none"/>
+  <path d="M41 79Q59 88 68 70Q53 81 41 79M40 78l-6-4m9 6-7-1m11 3-7 2m11-2-6 4m9-4-4 5m8-6-3 5m6-7-1 5M35 64Q47 47 62 61Q48 54 35 64M85 107Q74 111 63 100M60 103l5-6" fill="#3b2543" stroke-width="2"/>
+  <circle cx="43" cy="101" r="11" fill="#f59052" stroke="none"/>
+  <path d="M34 106l7-12m-2 14 8-14m-2 14 6-10" stroke="#b65639"/>
+  <path d="M26 50Q1 104 45 145M25 67Q12 120 68 149M68 125Q97 167 144 148M65 34Q45 44 43 46M71 30Q54 33 47 39" fill="none" opacity=".7"/>
+</svg>

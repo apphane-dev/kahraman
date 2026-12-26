@@ -15,9 +15,23 @@ mise run check
 the rendered video element, playback attributes, accessible description, local
 assets, palette, and film checksum. It does not run Astro type diagnostics.
 
+## Paper theatre
+
+The opening scene is a scripted browser demonstration. The actor looks for a
+button named “Light the lamp”. Repaint the lighthouse and play the scene. The
+ship still reaches the harbour. Remove its name tag and play again. Restoring
+the tag while the actor waits lets the ship finish the crossing.
+
+The theatre supports keyboard controls and reduced motion. The sign-in example
+below uses the same idea with a form. Neither demo loads the Storybook runtime.
+
+The original illustrations live in `public/theatre/` and
+`src/components/Lighthouse.astro`. The titles use Fraunces. Its font files
+and license are in `public/brand/`.
+
 ## Identity and film
 
-The `I.` mark, paper-and-cobalt palette, poster, social card, and fonts come from
+The `I.` mark, paper-and-cobalt palette, poster, social card, and the Space Grotesk and IBM Plex Mono fonts come from
 `main` commit `8f58cdd`. Static exports live in `public/brand/`. The WOFF2 files
 contain the complete, unmodified font outlines. Font licenses are alongside
 them in `public/brand/licenses/`.

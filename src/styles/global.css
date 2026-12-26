@@ -15,13 +15,29 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Fraunces;
+  src: url('/brand/fonts/fraunces-latin-full-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url('/brand/fonts/fraunces-latin-full-italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
 * { box-sizing: border-box }
 :root {
-  --ink: var(--kahraman-ink);
-  --blue: var(--kahraman-cobalt);
+  --midnight: #0c143a;
+  --cream: #fff2cf;
+  --display: Fraunces, Georgia, serif;
+  --ink: #1b193a;
+  --accent: #962d2b;
   --rule: 1px solid var(--kahraman-rule);
   --mono: var(--kahraman-font-mono);
-  background: var(--kahraman-paper);
+  background: #fff6df;
   color: var(--ink);
   font-family: var(--kahraman-font-sans);
   scroll-padding-top: 32px;
@@ -34,14 +50,20 @@ button { padding: 0; border: 0; background: none }
 button, select, summary { cursor: pointer }
 button:disabled, select:disabled { cursor: default }
 a { color: inherit; text-decoration: none }
-a:hover, summary:hover, .copy:hover { color: var(--blue) }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px }
+a:hover, summary:hover, .copy:hover { color: var(--accent) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
 code, pre { font-family: var(--mono) }
 .wrap { width: min(1184px, 86%); margin-inline: auto }
-.skip { position: absolute; top: -100px; background: white; padding: 12px }
+.skip { z-index: 3; position: absolute; top: -100px; background: white; padding: 12px }
 .skip:focus { top: 10px; left: 10px }
 
-header { border-bottom: var(--rule) }
+header { background: var(--midnight); color: var(--cream); border-bottom: 1px solid #f5d49045 }
+header .brand, footer .brand { filter: brightness(0) invert(93%) sepia(26%) saturate(505%) hue-rotate(326deg) }
+header a:hover { color: #ffd269 }
+header :focus-visible { outline-color: #ffd269 }
+#theatre .copy:hover { color: #ffd269 }
+.act { display: flex; gap: 32px; align-items: center; justify-content: center; padding: 80px 0 48px }
+.act p { margin-top: 12px; font-size: 18px; max-width: 56ch; line-height: 1.5 }
 .masthead, nav, .external, .github, .actions, .button, .install, .bar, .output, footer .wrap {
   display: flex;
   align-items: center;
@@ -54,26 +76,10 @@ nav { gap: clamp(20px, 3vw, 44px) }
 .github { gap: 9px; border: 1.5px solid; padding: 10px 18px; border-radius: 9px }
 .github:hover { background: var(--ink); color: white; border-color: var(--ink) }
 
-.hero {
-  display: grid;
-  grid-template-columns: 1fr 47%;
-  align-items: center;
-  padding: clamp(52px, 5vw, 76px) 0 clamp(58px, 5.4vw, 80px);
-}
-h1 {
-  font-size: clamp(74px, 8.5vw, 118px);
-  letter-spacing: -.058em;
-  line-height: .94;
-  margin-left: -.045em;
-}
-h1 span { color: var(--blue) }
-.hero p { max-width: 490px; margin: 26px 0 30px; font-size: clamp(18px, 1.54vw, 21px); line-height: 1.48; letter-spacing: -.023em }
-.hero img { width: 100% }
 .actions { gap: 16px; flex-wrap: wrap }
 .button, .install { height: 54px; border-radius: 9px }
-.button { background: var(--blue); color: white; padding: 0 23px; gap: 20px; font-size: 17px }
-.button:hover:enabled, a.button:hover { background: #1522c7; color: white }
-.button span { font-size: 25px; line-height: 1 }
+.button { background: var(--accent); color: white; padding: 0 23px; gap: 20px; font-size: 17px }
+.button:hover:enabled { background: #6a1e2b; color: white }
 .install {
   display: inline-flex;
   border: 1px solid #c5c1b6;
@@ -90,7 +96,7 @@ h1 span { color: var(--blue) }
   right: 0;
   white-space: nowrap;
   font: 14px var(--kahraman-font-sans);
-  background: var(--blue);
+  background: var(--accent);
   color: white;
   padding: 6px 12px;
   border-radius: 6px;
@@ -184,46 +190,110 @@ form code { text-align: center; font-size: 12px; margin-top: 8px }
 .sample input, .sample button { border-radius: 6px; width: 100%; height: 42px; min-width: 0 }
 .sample input { border: 1px solid #bfbfc4; padding: 0 12px; font-size: 16px }
 .sample button { margin-top: 18px; color: white; background: var(--ink); font-weight: 700 }
-.sample button:hover:enabled { background: var(--blue) }
-.target { outline: 3px solid var(--blue); outline-offset: 4px }
+.sample button:hover:enabled { background: var(--accent) }
+.target { outline: 3px solid var(--accent); outline-offset: 4px }
 .caption { color: var(--kahraman-mute); margin: 16px 0 0; text-align: center; font-size: 15px }
 
 /* Guide and reference */
 #demo { margin-bottom: 86px }
 .chapter { border-top: var(--rule); padding: 88px 0 }
 .split { display: grid; grid-template-columns: 37% minmax(0,1fr); align-items: start; gap: 8% }
-h2 { font-size: clamp(40px, 4vw, 58px); letter-spacing: -.05em; line-height: 1.04; text-wrap: balance }
+h2 { font: 650 clamp(40px, 4vw, 58px) var(--display); letter-spacing: -.025em; line-height: 1.04; text-wrap: balance }
 .chapter p { font-size: 18px; line-height: 1.55; margin: 22px 0; max-width: 65ch; color: #44413b }
 .chapter p code { color: var(--ink); font-size: .88em }
 .chapter p a, footer span a { text-decoration: underline; text-underline-offset: .15em }
-.more { font-weight: bold; color: var(--blue); font-size: 18px }
+.more { font-weight: bold; color: var(--accent); font-size: 18px }
 .more:hover { text-decoration: underline }
-dl > div, .examples a, details { padding-block: 18px; border-bottom: var(--rule) }
+dl > div, details { padding-block: 18px; border-bottom: var(--rule) }
 dl > div:first-child, #faq details:first-child { padding-top: 0 }
-dt { color: var(--blue); font-size: 16px; overflow-wrap: anywhere }
+dt { color: var(--accent); font-size: 16px; overflow-wrap: anywhere }
 dd { color: var(--kahraman-mute); margin-top: 5px }
-.examples { border-top: var(--rule); margin-top: 40px }
-.examples a { display: grid; grid-template-columns: 23% 1fr auto; gap: 16px; align-items: center }
-.examples a:hover { background: #faf9f4 }
-.examples strong, summary { font-size: 20px; letter-spacing: -.025em }
-.examples code { font-size: 15px; overflow-wrap: anywhere }
-.examples span { font-size: 22px }
+h2 em { color: var(--accent); font-weight: 580 }
+#start h2::before, #dsl h2::before, #film h2::before, #faq h2::before {
+  content: '';
+  display: block;
+  width: 120px;
+  height: 24px;
+  margin-bottom: 20px;
+  background: url('/theatre/trim.svg') center / contain no-repeat;
+}
+#patterns {
+  color: var(--cream);
+  background: radial-gradient(ellipse at top, #283c83, transparent 80%), var(--midnight);
+  text-align: center;
+}
+#patterns .chapter { border: 0 }
+#patterns h2 em { color: #ffd269 }
+#patterns p { margin-inline: auto; color: var(--cream) }
+#patterns .limit { font-size: 16px; margin-bottom: 0 }
+#patterns :focus-visible { outline-color: white }
+#patterns p a:hover { color: #ffd269 }
+.examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 42px 0 32px;
+  text-align: left;
+}
+.examples a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px;
+  grid-template-rows: auto 1fr;
+  color: var(--ink);
+  background: #ffe5b6;
+  padding-left: 32px;
+  border-radius: 6px;
+  position: relative;
+  box-shadow: inset 0 0 0 5px #ffe5b6, inset 0 0 0 6px #ad7351;
+}
+.examples a::before, .examples a::after {
+  content: '';
+  width: 12px;
+  position: absolute;
+  height: 100%;
+  top: 0;
+  left: -1px;
+  background: radial-gradient(circle at 0 50%, #132052 0 6px, transparent 6.5px) left center / 100% 25%;
+}
+.examples a::after { left: auto; right: -1px; rotate: 180deg }
+.examples strong { font: 660 27px var(--display); padding: 19px 0 6px }
+.examples code { font-size: 14px; padding: 0 16px 21px 0; overflow-wrap: anywhere }
+.examples span {
+  grid-area: 1 / 2 / 3 / 3;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  border-left: 2px dashed #ad7351;
+}
+.examples a:hover { color: #942820; background: #fff3cc }
+@media (prefers-reduced-motion: no-preference) {
+  .examples a { transition: transform .18s }
+  .examples a:is(:hover, :focus-visible) { transform: translateY(-4px) rotate(-1deg) }
+}
+summary { font-size: 20px; letter-spacing: -.025em }
 video { border-radius: 12px; border: var(--rule) }
 figcaption { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-block: 12px 24px }
 figcaption a { text-decoration: underline }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-weight: bold; list-style: none }
 summary::-webkit-details-marker { display: none }
-summary::after { content: '+'; color: var(--blue); font-size: 26px; font-weight: 400 }
+summary::after { content: '+'; color: var(--accent); font-size: 26px; font-weight: 400 }
 details[open] summary::after { content: '−' }
 ol { line-height: 1.6; padding-left: 24px; overflow-wrap: anywhere }
-footer { border-top: var(--rule) }
+footer { color: var(--cream); background: var(--midnight) }
+footer::before {
+  content: '';
+  display: block;
+  height: 58px;
+  background: #fff6df url('/theatre/waves.svg') repeat-x top / auto 70px;
+}
+footer a:hover { color: #ffd269 }
+footer :focus-visible { outline-color: #ffd269 }
 footer .wrap { gap: 20px; padding-block: 40px }
-footer span { color: var(--kahraman-mute) }
+footer span { color: var(--cream) }
 footer nav { margin-left: auto }
 
 @media (max-width: 1120px) {
   .wrap { width: 91% }
-  .hero p { max-width: 430px }
   .split { gap: 5%; grid-template-columns: 40% minmax(0,1fr) }
   .install { font-size: 14px; gap: 6px; padding-left: 12px }
   #demo .line { padding-left: 40px }
@@ -234,9 +304,6 @@ footer nav { margin-left: auto }
   .masthead { height: 72px }
   .external { gap: 18px }
   .brand { width: 138px }
-  .hero { grid-template-columns: 54% 46% }
-  .hero p { padding-right: 20px }
-  .hero .install, .hero .button { height: 48px; font-size: 14px }
   .actions { gap: 8px }
   .workspace { grid-template-columns: 55% 45% }
   .stage { padding: 18px }
@@ -249,18 +316,14 @@ footer nav { margin-left: auto }
 }
 @media (max-width: 760px) {
   .wrap { width: min(100% - 40px, 560px) }
+  .act { display: block; text-align: center; padding: 48px 0 32px }
+  .act img { margin: 0 auto 24px }
   .masthead { height: auto; padding-top: 14px; flex-wrap: wrap }
   .masthead nav { order: 1; width: 100%; justify-content: space-between; gap: 8px; font-size: 14px }
   .masthead nav a { padding-block: 14px }
   .github { padding: 7px 12px; font-size: 14px; gap: 6px }
   .external { font-size: 14px; gap: 16px }
   .brand { width: 126px }
-  .hero { grid-template-columns: 1fr; padding: 38px 0 32px; gap: 32px }
-  h1 { font-size: clamp(54px, 16.8vw, 90px) }
-  .hero p { font-size: 18px; padding: 0; margin: 22px 0 24px }
-  .hero img { width: min(100%, 400px); margin-inline: auto }
-  .hero .button { gap: 8px; padding-inline: 14px }
-  .hero .install { font-size: 13px; gap: 0 }
   .install .copy { width: 40px }
   .workspace { grid-template-columns: 100% }
   .workspace .editor { border-radius: 16px 16px 0 0 }
@@ -278,16 +341,16 @@ footer nav { margin-left: auto }
   .chapter { padding: 52px 0 }
   .chapter .install { font-size: min(3.55vw, 14px); gap: 0 }
   .chapter p, .more { font-size: 17px }
-  .examples a { grid-template-columns: 1fr auto; gap: 6px }
-  .examples code { grid-area: 2 / 1 / 3 / -1 }
-  .examples strong, summary { font-size: 18px }
+  .examples { grid-template-columns: 1fr }
+  .examples a { padding-left: 22px; grid-template-columns: minmax(0,1fr) 46px }
+  .examples strong { font-size: 23px }
+  summary { font-size: 18px }
   dt { font-size: 14px }
   footer .wrap { display: grid; gap: 12px }
   footer nav { margin: 8px 0 }
 }
 @media (max-width: 375px) {
   .masthead .github { font-size: 0; gap: 0; border: none; padding: 6px }
-  .hero .button, .actions .install { width: 100% }
   .actions .install { justify-content: space-between }
 }
 

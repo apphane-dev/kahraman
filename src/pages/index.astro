@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import CodeBlock from '../components/CodeBlock.astro';
 import Demo, { steps } from '../components/Demo.astro';
+import Theatre from '../components/Theatre.astro';
 import Copy from '../components/Copy.astro';
 import film from '../data/film.json';
 
@@ -98,7 +99,7 @@ const faqSchema = {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>kahraman — Interaction tests for Storybook and Vitest</title>
     <link rel="canonical" href="https://kahraman.apphane.dev/" />
-    <link rel="preload" href="/brand/fonts/SpaceGrotesk-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/brand/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta
       name="description"
       content="kahraman gives Storybook and Vitest browser tests a small I.see / I.click actor and a fluent locator DSL built on roles, accessible names, and visible text."
@@ -112,7 +113,7 @@ const faqSchema = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="kahraman. Test what users perceive. The cobalt I. actor mark on paper." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f3f0e8" />
+    <meta name="theme-color" content="#0c143a" />
     <link rel="stylesheet" href="/brand/tokens.css" />
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   </head>
@@ -125,10 +126,10 @@ const faqSchema = {
           <img src="/brand/logo.svg" alt="kahraman" width="160" height="32" />
         </a>
         <nav aria-label="Main">
+          <a href="#start">Get started</a>
           <a href="#demo">Playground</a>
           <a href="#patterns">Examples</a>
           <a href="#film">Film</a>
-          <a href="#faq">FAQ</a>
         </nav>
         <div class="external">
           <a href={README}>Docs <span aria-hidden="true">↗</span></a>
@@ -143,27 +144,20 @@ const faqSchema = {
     </header>
 
     <main id="main" tabindex="-1">
+      <Theatre />
       <div class="wrap">
-        <section class="hero">
+        <div class="act">
+          <img src="/actor.svg" alt="" width="160" height="128" />
           <div>
-            <h1>Test what<br/><span>users see.</span></h1>
-            <p>Write Storybook and Vitest browser tests as the steps a user takes. Find elements by role, accessible name, or text.</p>
-            <div class="actions">
-              <a class="button" href="#start">Get started <span aria-hidden="true">→</span></a>
-              <div class="install" data-copy>
-                <code>npm i -D kahraman</code>
-                <Copy label="Copy install command" />
-              </div>
-            </div>
+            <h2>From ship to <em>sign-in.</em></h2>
+            <p>The actor looks for a button named “Continue”. Try changing its name or CSS class.</p>
           </div>
-          <img src="/actor.svg" alt="" width="600" height="478" fetchpriority="high" />
-        </section>
-
+        </div>
         <Demo />
 
         <section id="start" class="chapter split">
           <div>
-            <h2>Your first test.</h2>
+            <h2>Write your <em>first test.</em></h2>
             <p>Install kahraman in a Storybook project. Add this example to your sign-in story. Use your framework’s <code>StoryObj</code> type. Connect the actor to the component with <code>I.init(context)</code>.</p>
             <div class="install" data-copy>
               <code>npm install --save-dev kahraman</code>
@@ -180,7 +174,7 @@ const faqSchema = {
 
         <section class="chapter split" id="dsl">
           <div id="contrast">
-            <h2>Find it by name.</h2>
+            <h2>Call it <em>by name.</em></h2>
             <p>A button can change its CSS class and keep its name. A locator like <code>button('Save')</code> still finds it. Remove the accessible name and the test tells you exactly what went missing.</p>
             <a class="more" href={`${GITHUB}#locators`}>Explore locators ↗</a>
           </div>
@@ -190,10 +184,12 @@ const faqSchema = {
             ))}
           </dl>
         </section>
+      </div>
 
-        <section class="chapter" id="patterns">
-          <h2>Eight UI libraries, one actor.</h2>
-          <p id="fit">Explore the <a href={`${TESTS}/kits/scenarios.ts`}>shared scenarios</a> or open a library’s Chromium tests. With Web Awesome, the actor can reach tabs and a native select. Locators cannot search inside shadow roots.</p>
+      <section id="patterns">
+        <div class="chapter wrap">
+          <h2>One actor, <em>eight stages.</em></h2>
+          <p id="fit">Pick a ticket to open a library’s Chromium tests, or read the <a href={`${TESTS}/kits/scenarios.ts`}>shared scenarios</a>.</p>
           <div class="examples">
             {patterns.map(([library, step, file]) => (
               <a href={`${TESTS}/${file}`}>
@@ -202,8 +198,11 @@ const faqSchema = {
               </a>
             ))}
           </div>
-        </section>
+          <p class="limit">In Web Awesome, the actor can reach tabs and a native select. Locators cannot search inside shadow roots.</p>
+        </div>
+      </section>
 
+      <div class="wrap">
         <section class="chapter split" id="film" aria-labelledby="film-title">
           <div>
             <h2 id="film-title">{film.title}</h2>
@@ -245,7 +244,7 @@ const faqSchema = {
         </section>
 
         <section id="faq" class="chapter split">
-          <h2>Questions.</h2>
+          <h2>Questions?</h2>
           <div>
             {faqs.map(({ q, a, link }) => (
               <details>
