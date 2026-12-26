@@ -95,6 +95,7 @@ const faqSchema = {
     <title>kahraman — Interaction tests for Storybook and Vitest</title>
     <link rel="canonical" href="https://kahraman.apphane.dev/" />
     <link rel="preload" href="/brand/fonts/anybody-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/brand/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta
       name="description"
       content="kahraman gives Storybook and Vitest browser tests a small I.see / I.click actor and a fluent locator DSL built on roles, accessible names, and visible text."
@@ -110,6 +111,15 @@ const faqSchema = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#8ecbff" />
     <link rel="stylesheet" href="/brand/tokens.css" />
+    <script is:inline>
+      // Reserve the stage before first paint. Restore the stills if the module fails.
+      document.documentElement.classList.add('js');
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!document.querySelector('[data-jump][aria-current]')) {
+          document.documentElement.classList.remove('js');
+        }
+      });
+    </script>
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   </head>
   <body data-day="mon">

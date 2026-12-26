@@ -102,7 +102,7 @@ footer nav { gap: 26px }
   .wrap { width: calc(100% - 36px) }
   .masthead { height: auto; padding-top: 10px; flex-wrap: wrap; gap: 0 }
   .brand svg { width: 128px }
-  .site-header nav { order: 1; width: 100%; justify-content: space-between }
+  .site-header nav { order: 1; width: 100%; gap: 8px; justify-content: space-between }
   .site-header, footer { font-size: 16px }
   .site-header a { padding-block: 12px }
   .external { gap: 18px }

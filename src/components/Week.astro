@@ -13,7 +13,7 @@ const attributes = (state: Record<string, unknown>) =>
   <div class="wrap intro">
     <h1 id="week-title">UI tests that act like your user</h1>
     <div>
-      <p>kahraman gives your Storybook and Vitest browser tests an actor called <b>I</b>. It finds controls by the names people see and hear. Change the layout and the test still passes. Remove the button’s name and it fails.</p>
+      <p>In Storybook and Vitest browser tests, kahraman’s actor <b>I</b> finds controls by the names people see and hear. Change the layout and the test still passes. Remove the button’s name and it fails.</p>
       <div class="install" data-copy>
         <code>npm install --save-dev kahraman</code>
         <Copy label="Copy install command" />
@@ -219,7 +219,6 @@ const attributes = (state: Record<string, unknown>) =>
   }, { rootMargin: '-35% 0px -35% 0px' }).observe(scene);
   new ResizeObserver(placeDot).observe(scene);
   reduced.addEventListener('change', () => show(0));
-  document.documentElement.classList.add('js');
   document.fonts.ready.then(placeDot);
   render();
 </script>
