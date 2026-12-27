@@ -105,20 +105,21 @@ The repository README plays its film as a GitHub user attachment. Only a bare
 `<source>`, `autoplay`, `loop`, and `poster` from README HTML, so the AV1 encode
 has no place there. Keep rendered MP4s outside Git.
 
-To publish this film again, upload it from `fframes/` after review:
+To replace the film in the repository README, upload the reviewed MP4:
 
 ```sh
+film=path/to/new-film.mp4
 repo_id=$(gh api repos/apphane-dev/kahraman --jq .id)
 gh api --method POST -H 'Content-Type: video/mp4' \
-  "https://uploads.github.com/user-attachments/assets?name=kahraman-silent.h264.mp4&content_type=video/mp4&repository_id=$repo_id" \
-  --input deliverables/kahraman-silent.h264.mp4 --jq .url
+  "https://uploads.github.com/user-attachments/assets?name=$(basename "$film")&content_type=video/mp4&repository_id=$repo_id" \
+  --input "$film" --jq .url
 ```
 
-Put the returned URL in the repository README, and record it with the checksum
-from `deliverables/verification.json` in `published.json`. The brand CI test rejects
-a README that loses the bare attachment URL. A fresh attachment can answer 404
-to signed-out requests, so check the URL logged out once the README lands on
-`main`.
+Put the returned URL in the repository README, and update its description and its
+download and source links. Update every field in `published.json` to describe the
+same file. The brand CI test rejects a README that loses the bare attachment URL.
+A fresh attachment can answer 404 to signed-out requests, so check the URL logged
+out once the README lands on `main`.
 
 Media releases use a `media-YYYY-MM-DD` tag, are marked prerelease, and are never
 GitHub's latest package release. They hold the review strip, verification
