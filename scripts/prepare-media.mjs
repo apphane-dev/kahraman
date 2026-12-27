@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import film from '../src/data/film.json' with { type: 'json' };
 
-const output = new URL('../public/media/kahraman-silent.mp4', import.meta.url);
+const output = new URL(`../public${film.src}`, import.meta.url);
 const checksum = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const isReviewedFilm = (bytes) => bytes.length === film.sizeBytes && checksum(bytes) === film.sha256;
 
@@ -15,7 +15,7 @@ try {
 }
 
 if (cached && isReviewedFilm(cached)) {
-  console.log('Reviewed silent film is ready.');
+  console.log('Reviewed film is ready.');
 } else {
   const response = await fetch(film.downloadUrl, { signal: AbortSignal.timeout(60_000) });
   if (!response.ok) throw new Error(`Film download failed: HTTP ${response.status}`);
@@ -29,5 +29,5 @@ if (cached && isReviewedFilm(cached)) {
   } finally {
     await rm(temporary, { force: true });
   }
-  console.log('Downloaded and verified the silent film.');
+  console.log('Downloaded and verified the film.');
 }

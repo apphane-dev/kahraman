@@ -34,5 +34,5 @@ description = "Clean installed dependencies"
 run = "rm -rf node_modules"
 
 [tasks.media]
-description = "Fetch the reviewed silent film and verify its SHA-256"
+description = "Fetch the reviewed film and verify its SHA-256"
 run = "node scripts/prepare-media.mjs"

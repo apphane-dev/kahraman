@@ -217,14 +217,13 @@ Actor steps (most recent last):
         <section class="chapter split" id="film" aria-labelledby="film-title">
           <div>
             <h2 id="film-title">{film.title}</h2>
-            <p id="film-description">Watch the actor find a button by name, run a sign-in test, and trace a failed step. The film runs for {film.seconds} seconds without sound.</p>
+            <p id="film-description">The same five days as a short film. Each tap of the ball plays a note. The music stops when the button loses its name. It runs for {film.seconds} seconds with sound.</p>
           </div>
           <div>
             <figure>
               <video
                 controls
                 playsinline
-                muted
                 preload="metadata"
                 poster={film.poster}
                 width={film.width}
@@ -233,22 +232,22 @@ Actor steps (most recent last):
                 aria-describedby="film-description"
               >
                 <source src={film.src} type="video/mp4" />
-                Your browser does not support inline video. <a href={film.src}>Download the silent film</a>.
+                Your browser does not support inline video. <a href={film.src}>Download the film</a>.
               </video>
               <figcaption>
-                <span>{film.seconds}s · Full HD · No audio</span>
+                <span>{film.seconds}s · Full HD · Music, no speech</span>
                 <a href={film.src} download>Download MP4</a>
               </figcaption>
             </figure>
             <details class="film-summary">
               <summary>Read the film summary</summary>
               <ol>
-                <li>Create one actor with <code>const I = createActor()</code>. Use <code>I.see</code>, <code>I.fill</code>, <code>I.click</code>, and <code>I.waitExit</code>.</li>
-                <li>Find a button by its role and accessible name, <code>button('Continue')</code>.</li>
-                <li>Run the sign-in test, then check <code>heading('Welcome, Ada')</code>.</li>
-                <li>If a step fails, the trace identifies the call and points to the line in your story.</li>
-                <li>The same actor reads <code>canvasElement</code> and <code>userEvent</code> across React, Vue, and Svelte.</li>
-                <li>Install with <code>npm install --save-dev kahraman</code>.</li>
+                <li>A black slab and a blue ball stand in a grey studio. Together they are the <code>I.</code> mark. The title says “Meet I. The user in your tests.”</li>
+                <li>Monday: the ball taps the heading, the email field and the button on a sign-in page. Each tap plays a note, and each step of the test passes.</li>
+                <li>Tuesday: the page turns around and shows a new dark design. The same four taps pass.</li>
+                <li>Wednesday: the word “Continue” falls off the button and leaves an arrow. The ball finds no name. The music stops and the ball drops to the floor. The error says that no button has the name “Continue”.</li>
+                <li>Thursday: <code>aria-label="Continue"</code> gives the button its name. The music returns and every step passes.</li>
+                <li>Friday: the page ships in evening light. The slab and the ball become the kahraman logo, above <code>npm install --save-dev kahraman</code>.</li>
               </ol>
             </details>
           </div>

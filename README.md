@@ -11,7 +11,7 @@ mise run build
 mise run check
 ```
 
-`build` and `dev` prepare the silent film first. `check` builds the site and tests
+`build` and `dev` prepare the film first. `check` builds the site and tests
 the rendered video element, playback attributes, accessible description, local
 assets, palette, still pictures, reported line number, and film checksum. It does not run Astro type diagnostics.
 
@@ -39,7 +39,7 @@ JavaScript, the page shows the same story as five still pictures.
 
 ## Identity and film
 
-The `I.` mark, the ink and cobalt palette and the film poster come from `main`.
+The `I.` mark and the ink and cobalt palette come from `main`.
 The site test compares `tokens.css` with `tokens.json`. The site sets them on a
 neutral grey, `--wall` in `src/styles/global.css`.
 
@@ -49,13 +49,13 @@ social card from the running site.
 
 `src/data/film.json` identifies the reviewed film and its SHA-256. The media task
 fetches the public release, validates its exact bytes, and writes it to
-`public/media/kahraman-silent.mp4`. The built website serves that first-party
+`public/media/kahraman-one-week.mp4`. The built website serves that first-party
 file. It does not send visitors to a GitHub release download or use an expiring
 GitHub attachment URL. Cached media must match the same checksum.
 
 The native player has controls, inline playback, a poster, and metadata-only
-preloading. It does not autoplay. The 32-second film has zero audio tracks. A
-text summary describes each scene for people who cannot watch it.
+preloading. It does not autoplay. The 32-second film has a stereo score and no
+speech. Its source is in `week/` at the `media-2026-12-27` tag. A text summary describes each scene for people who cannot watch it.
 
 To publish a later film, update the manifest, poster, and tests together. Keep
 large rendered MP4s out of Git.

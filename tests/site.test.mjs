@@ -12,10 +12,10 @@ const player = html.match(/<video\b([^>]*)>([\s\S]*?)<\/video>/);
 test('film plays inline without JavaScript, autoplay, or external redirects', () => {
   assert.ok(player, 'Expected a real video element, not a linked poster');
   const [, attributes, content] = player;
-  for (const flag of ['controls', 'playsinline', 'muted']) {
+  for (const flag of ['controls', 'playsinline']) {
     assert.match(attributes, new RegExp(`\\b${flag}(?:\\s|=|$)`));
   }
-  assert.doesNotMatch(attributes, /\bautoplay\b/);
+  assert.doesNotMatch(attributes, /\b(?:autoplay|muted)\b/);
   assert.match(attributes, /preload="metadata"/);
   assert.ok(content.includes(`src="${film.src}"`));
   assert.ok(content.includes('type="video/mp4"'));
@@ -26,11 +26,11 @@ test('film plays inline without JavaScript, autoplay, or external redirects', ()
   assert.ok(html.includes('href="#film"'));
 });
 
-test('published video is exactly the reviewed, silent release', async () => {
+test('published video is exactly the reviewed release', async () => {
   const bytes = await readFile(new URL(`.${film.src}`, root));
   assert.equal(bytes.length, film.sizeBytes);
   assert.equal(createHash('sha256').update(bytes).digest('hex'), film.sha256);
-  assert.equal(film.audioTracks, 0);
+  assert.equal(film.audioTracks, 1);
   assert.equal(film.seconds, 32);
   assert.ok(bytes.indexOf('moov') < bytes.indexOf('mdat'), 'Faststart metadata must precede video');
 });
