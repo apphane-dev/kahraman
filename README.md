@@ -50,11 +50,13 @@ Default.test('signs the user in', async (context) => {
 //   ✖ I.see(heading "Welcome, Ada")
 ```
 
-https://github.com/user-attachments/assets/1af273a1-0e68-4671-be60-81f64f301886
+https://github.com/user-attachments/assets/71e81c93-ac22-46f9-ba89-3c80bcfa9afc
 
-[Download the film](https://github.com/user-attachments/assets/1af273a1-0e68-4671-be60-81f64f301886).
-Made with [fframes](./fframes/README.md). The `I.` logo, colors, and type are in
-[brand/](./brand/README.md).
+One sign-in test lives through a working week: a redesign, a button that loses
+its accessible name, and the fix. The film is 32 seconds long and has sound.
+[Download the film](https://github.com/apphane-dev/kahraman/releases/download/media-2026-12-27/kahraman-one-week.mp4)
+or read [its source](https://github.com/apphane-dev/kahraman/tree/media-2026-12-27/week).
+The `I.` logo, colors, and type are in [brand/](./brand/README.md).
 
 Built and maintained by [apphane](https://apphane.dev/).
 

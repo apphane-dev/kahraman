@@ -22,7 +22,7 @@ than maintaining its own version of the logo.
 | `avatar.svg`, `avatar.png`  | Square icon with a paper background, PNG is 512 pixels                   |
 | `banner.svg`                | Repository README header                                                 |
 | `social.svg`, `social.png`  | 1200 x 630 social preview, ready to upload in GitHub repository settings |
-| `video-poster.jpg`          | Frame from the current published silent film                             |
+| `video-poster.jpg`          | Frame from the silent film in `fframes/`                                 |
 | `tokens.json`, `tokens.css` | Palette and font families                                                |
 | `geometry.json`             | Canonical path data, read by the Rust film at build time                 |
 

@@ -1,5 +1,9 @@
 # kahraman, test what users perceive
 
+This is the earlier, silent film. The repository README now plays One Week,
+whose source is in [`week/`](https://github.com/apphane-dev/kahraman/tree/media-2026-12-27/week)
+at the `media-2026-12-27` tag. `published.json` describes One Week.
+
 A 32-second, 1920 x 1080, 30 fps film made with fframes 1.2.0. No soundtrack,
 narration, or audio stream. The published MP4 is the render's H.264 web
 encode, with faststart.
@@ -96,13 +100,12 @@ FFRAMES_UPDATE_SNAPSHOTS=1 mise exec -- cargo test --release --locked
 
 ## Publish media
 
-The README plays and links `deliverables/kahraman-silent.h264.mp4` as a GitHub
-user attachment. Only a bare `https://github.com/user-attachments/assets/...`
-URL in its own paragraph becomes GitHub's inline player. GitHub strips
+The repository README plays its film as a GitHub user attachment. Only a bare
+`https://github.com/user-attachments/assets/...` URL in its own paragraph becomes GitHub's inline player. GitHub strips
 `<source>`, `autoplay`, `loop`, and `poster` from README HTML, so the AV1 encode
 has no place there. Keep rendered MP4s outside Git.
 
-Upload from `fframes/` after review:
+To publish this film again, upload it from `fframes/` after review:
 
 ```sh
 repo_id=$(gh api repos/apphane-dev/kahraman --jq .id)
@@ -111,8 +114,8 @@ gh api --method POST -H 'Content-Type: video/mp4' \
   --input deliverables/kahraman-silent.h264.mp4 --jq .url
 ```
 
-Put the returned URL in both READMEs, and record it with the checksum from
-`deliverables/verification.json` in `published.json`. The brand CI test rejects
+Put the returned URL in the repository README, and record it with the checksum
+from `deliverables/verification.json` in `published.json`. The brand CI test rejects
 a README that loses the bare attachment URL. A fresh attachment can answer 404
 to signed-out requests, so check the URL logged out once the README lands on
 `main`.
