@@ -25,8 +25,9 @@ The opening scene plays by itself. One sign-in test lives through a working week
 4. Thursday: `aria-label` gives the name back.
 5. Friday: the page ships.
 
-The actor is the `I` from the mark. Its dot points at the control that each step
-finds. The scene is a scripted illustration. It does not load Storybook.
+The room stays the same all week. Only the light moves. The `I.` mark stands in
+the room and its dot points at the control that each step finds. The scene is a
+scripted illustration. It does not load Storybook.
 
 `src/data/week.ts` holds the steps, captions and line numbers. The scene, the
 stills and the first example read from it. The frame list is in
@@ -38,15 +39,13 @@ JavaScript, the page shows the same story as five still pictures.
 
 ## Identity and film
 
-`public/brand/tokens.json` is the palette. Each weekday has a colour. Ink and
-vermilion make the `I.` mark. Keep `tokens.css` in step, the site test compares
-them. The mark keeps the shape from `main`, but the colours are new here.
+The `I.` mark, the ink and cobalt palette and the film poster come from `main`.
+The site test compares `tokens.css` with `tokens.json`. The site sets them on a
+neutral grey, `--wall` in `src/styles/global.css`.
 
-Titles use Anybody, text uses Familjen Grotesk and code uses IBM Plex Mono. Their
-licenses are in `public/brand/licenses/`. `node scripts/social-card.mjs <chrome>`
-draws the social card from the running site.
-
-The film and its poster still use the earlier paper-and-cobalt palette from `main`.
+Text uses Familjen Grotesk and code uses IBM Plex Mono. Their licenses are in
+`public/brand/licenses/`. `node scripts/social-card.mjs <chrome>` draws the
+social card from the running site.
 
 `src/data/film.json` identifies the reviewed film and its SHA-256. The media task
 fetches the public release, validates its exact bytes, and writes it to

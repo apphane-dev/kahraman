@@ -21,8 +21,7 @@ const attributes = (state: Record<string, unknown>) =>
     </div>
   </div>
 
-  <div class="scene playing" data-day="mon" data-look="1" data-page="form" data-mood="idle" aria-hidden="true">
-    <div class="sun"></div>
+  <div class="scene playing" data-day="mon" data-look="1" data-page="form" aria-hidden="true">
     <div class="wrap boards">
       <div class="telling">
         <p class="day">Monday</p>
@@ -33,11 +32,10 @@ const attributes = (state: Record<string, unknown>) =>
         <CodeBlock code={steps.join('\n')} />
         <div class="report">
           <p class="progress">Your test, step by step</p>
-          <p class="error"><b>✖ I.click(button "Continue")</b><br />{missing}<br /><b>{file}:{failedLine}</b></p>
+          <p class="error">✖ I.click(button "Continue")<br />{missing}<br /><b>{file}:{failedLine}</b></p>
         </div>
       </div>
       <div class="player">
-        <div class="say"></div>
         <Actor />
       </div>
       <SignInSet />
@@ -62,15 +60,15 @@ const attributes = (state: Record<string, unknown>) =>
   </div>
 
   <ol class="wrap stills">
-    {days.map(({ id, name, title, caption, still, say }) => (
+    {days.map(({ id, name, title, caption, still }) => (
       <li class="scene" data-day={id} {...attributes(still)}>
         <div class="telling">
           <p class="day">{name}: {title.toLowerCase()}</p>
           <p class="caption">{caption}</p>
-          {id === 'wed' && <p class="error"><b>✖ I.click(button "Continue")</b><br />{missing}<br /><b>{file}:{failedLine}</b></p>}
+          {id === 'wed' && <p class="error">✖ I.click(button "Continue")<br />{missing}<br /><b>{file}:{failedLine}</b></p>}
         </div>
         <div class="picture" aria-hidden="true">
-          <div class="player"><div class="say">{say}</div><Actor dot /></div>
+          <div class="player"><Actor dot /></div>
           <SignInSet />
         </div>
       </li>
@@ -83,8 +81,8 @@ const attributes = (state: Record<string, unknown>) =>
 
   // Each frame holds the whole picture, so the story can start from any frame.
   interface Frame {
-    day: DayId; ms: number; caption: string; say: string;
-    look: 1 | 2; page: 'form' | 'welcome'; mood: 'idle' | 'point' | 'lost' | 'cheer';
+    day: DayId; ms: number; caption: string;
+    look: 1 | 2; page: 'form' | 'welcome';
     at: '' | 'title' | 'email' | 'button' | 'welcome';
     line: number; done: number;
     typed: boolean; pressed: boolean; turning: boolean; icon: boolean; named: boolean; fail: boolean; live: boolean;
@@ -92,7 +90,7 @@ const attributes = (state: Record<string, unknown>) =>
 
   const frames: Frame[] = [];
   const blank: Omit<Frame, 'day' | 'caption'> = {
-    ms: 0, say: '', look: 1, page: 'form', mood: 'idle', at: '', line: -1, done: 0,
+    ms: 0, look: 1, page: 'form', at: '', line: -1, done: 0,
     typed: false, pressed: false, turning: false, icon: false, named: false, fail: false, live: false,
   };
 
@@ -102,7 +100,7 @@ const attributes = (state: Record<string, unknown>) =>
   const then = (ms: number, change: Partial<Frame>) => frames.push({ ...frames.at(-1)!, ...change, ms });
 
   function perform(pace: number, upTo = 4) {
-    then(1000 * pace, { line: 0, at: 'title', mood: 'point', say: '' });
+    then(1000 * pace, { line: 0, at: 'title' });
     then(350 * pace, { done: 1 });
     then(800 * pace, { line: 1, at: 'email' });
     then(850 * pace, { typed: true });
@@ -114,28 +112,28 @@ const attributes = (state: Record<string, unknown>) =>
     then(950 * pace, { line: 3, at: 'welcome' });
   }
 
-  begin('mon', 2400, { say: 'I’m the user in your tests.' });
+  begin('mon', 2400);
   perform(1);
-  then(2200, { done: 4, mood: 'cheer', say: 'That’s a pass.' });
+  then(2200, { done: 4 });
 
   begin('tue', 900);
   then(380, { turning: true });
-  then(1900, { turning: false, look: 2, say: 'Oh! New scenery.' });
+  then(1900, { turning: false, look: 2 });
   perform(.7);
-  then(2500, { done: 4, mood: 'cheer', say: 'Same names. Same test.' });
+  then(2500, { done: 4 });
 
   begin('wed', 1100, { look: 2 });
   then(2300, { icon: true });
   perform(.6, 2);
-  then(2100, { line: 2, at: 'button', mood: 'lost', say: 'Where is “Continue”?' });
+  then(2100, { line: 2, at: 'button' });
   then(5600, { fail: true, caption: brokenCaption });
 
-  begin('thu', 1500, { look: 2, icon: true, say: 'What’s this one called?' });
-  then(2300, { at: 'button', named: true, mood: 'point', say: 'There it is.' });
+  begin('thu', 1500, { look: 2, icon: true });
+  then(2300, { at: 'button', named: true });
   perform(.6);
-  then(1500, { done: 4, mood: 'cheer' });
+  then(1500, { done: 4 });
 
-  begin('fri', 0, { look: 2, icon: true, named: true, page: 'welcome', line: -1, done: 4, mood: 'cheer', live: true, say: 'See you Monday.' });
+  begin('fri', 0, { look: 2, icon: true, named: true, page: 'welcome', line: -1, done: 4, live: true });
 
   const scene = document.querySelector<HTMLElement>('.playing')!;
   const find = <T extends Element = HTMLElement>(selector: string) => scene.querySelector<T>(selector)!;
@@ -166,12 +164,10 @@ const attributes = (state: Record<string, unknown>) =>
 
   function render() {
     const frame = frames[index];
-    const { day, look, page, mood, at, typed, pressed, turning, icon, named, fail, live, line, done } = frame;
-    Object.assign(scene.dataset, { day, look, page, mood, at, typed, pressed, turning, icon, named, fail, live, paused });
-    Object.assign(document.body.dataset, { day, fail });
+    const { day, look, page, at, typed, pressed, turning, icon, named, fail, live, line, done } = frame;
+    Object.assign(scene.dataset, { day, look, page, at, typed, pressed, turning, icon, named, fail, live });
     find('.day').textContent = days.find(({ id }) => id === day)!.name;
     find('.caption').textContent = frame.caption;
-    find('.say').textContent = frame.say;
     find('.progress').textContent = done === 4 ? '4 steps passed' : done ? `${done} of 4 steps passed` : 'Your test, step by step';
     lines.forEach((element, i) => {
       element.dataset.state = i < done ? 'passed' : i === line ? (fail ? 'failed' : 'active') : 'idle';

@@ -1,10 +1,10 @@
 import type { ComponentProps } from 'astro/types';
 import type { Code } from 'astro:components';
 
-const ink = '#17153b';
-const quiet = '#55536f';
-const name = '#c42e06';
-const call = '#2b4fe0';
+const ink = '#111111';
+const quiet = '#5b6067';
+const name = '#1a6b47';
+const call = '#2438f5';
 
 export const kahramanTheme = {
   name: 'kahraman-week',

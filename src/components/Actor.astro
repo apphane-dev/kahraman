@@ -1,25 +1,5 @@
 ---
-// The I. mark, brought to life. The dot travels separately in the scene.
+// The I. mark as a solid object in the room. In the scene its dot travels.
 interface Props { dot?: boolean }
 ---
-<svg class="actor" viewBox="0 0 220 350" aria-hidden="true">
-  <path class="cape" d="M84 112C58 150 42 214 8 262q22 2 33-9 7 15 25 13 11-2 18-14Z" />
-  <g class="limbs" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M100 290v44h-13M128 290v44h13" />
-    <path class="arm back" d="M88 146 62 205" />
-    <path class="arm front" d="M140 146 166 205" />
-  </g>
-  <g class="body">
-    <path d="M82 20h64v276H82Z" fill="currentColor" />
-    <path class="cape" d="M82 106h64v14H82Z" />
-    <g class="face">
-      <ellipse cx="101" cy="56" rx="13" ry="15" />
-      <ellipse cx="130" cy="56" rx="13" ry="15" />
-      <g class="pupils" fill="currentColor"><circle cx="102" cy="57" r="6.5" /><circle cx="131" cy="57" r="6.5" /></g>
-      <path class="mouth smile" d="M103 82q12 11 24 0" />
-      <path class="mouth worry" d="M105 88q10-9 20 0" />
-    </g>
-  </g>
-  {Astro.props.dot && <circle class="foot-dot" cx="184" cy="319" r="20" />}
-  <circle class="home" cx="184" cy="319" r="1" fill="none" />
-</svg>
+<div class="actor" aria-hidden="true"><i class="stem"></i><i class:list={['home', Astro.props.dot && 'shown']}></i></div>

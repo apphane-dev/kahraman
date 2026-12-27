@@ -36,9 +36,8 @@ test('published video is exactly the reviewed, silent release', async () => {
 });
 
 test('brand images and local fonts are part of the static deployment', async () => {
-  for (const asset of ['favicon.svg', 'brand/logo.svg', 'brand/mark.svg', 'brand/mark-vermilion.svg', 'brand/social.png',
-    'brand/video-poster.jpg', 'brand/tokens.css', 'brand/fonts/anybody-latin-wght-normal.woff2',
-    'brand/fonts/familjen-grotesk-latin-wght-normal.woff2', 'brand/fonts/IBMPlexMono-Regular.woff2']) {
+  for (const asset of ['favicon.svg', 'brand/logo.svg', 'brand/mark.svg', 'brand/mark-cobalt.svg', 'brand/social.png',
+    'brand/video-poster.jpg', 'brand/tokens.css', 'brand/fonts/familjen-grotesk-latin-wght-normal.woff2', 'brand/fonts/IBMPlexMono-Regular.woff2']) {
     assert.ok((await readFile(new URL(asset, root))).length > 0, `${asset} is missing`);
   }
   assert.deepEqual(await readFile(new URL('favicon.svg', root)), await readFile(new URL('brand/avatar.svg', root)));
@@ -46,7 +45,7 @@ test('brand images and local fonts are part of the static deployment', async () 
   assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
 });
 
-test('the stylesheet uses the documented palette', async () => {
+test('site and film use the same documented palette', async () => {
   const css = await readFile(new URL('brand/tokens.css', root), 'utf8');
   const tokens = JSON.parse(await readFile(new URL('brand/tokens.json', root), 'utf8'));
   for (const [name, color] of Object.entries(tokens.colors)) {

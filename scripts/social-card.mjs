@@ -7,18 +7,20 @@ import { join } from 'node:path';
 
 const [chrome, site = 'http://127.0.0.1:4391/'] = process.argv.slice(2);
 if (!chrome) throw new Error('Give the path to a Chrome executable.');
-const html = (await (await fetch(site)).text())
+const response = await fetch(site);
+if (!response.ok) throw new Error(`The site answered with HTTP ${response.status}.`);
+const html = (await response.text())
   .replace(/<script[\s\S]*?<\/script>/g, '')
   .replace('<head>', `<head><base href="${site}">`)
   .replace('</head>', `<style>
-    body { width: 1200px; height: 630px; overflow: hidden; background: var(--kahraman-tuesday) }
+    body { width: 1200px; height: 630px; overflow: hidden }
     header, footer, #main > :not(#week), .intro > div, .playing, .calendar, .stills > :not([data-day="tue"]), .stills .telling { display: none !important }
-    #week { background: none; height: 630px }
-    .intro { position: absolute; left: 64px; top: 64px; width: 530px; display: block; padding: 0 }
-    h1 { font-size: 88px }
-    .intro::after { content: 'kahraman, for Storybook and Vitest'; display: block; margin-top: 34px; font-size: 29px; font-weight: 600 }
-    .stills { position: absolute; right: 56px; bottom: 34px; width: 570px; display: block; padding: 0 }
-    .stills .scene { border: 0; padding: 0; background: none; overflow: visible }
+    #week { height: 630px; position: relative; background: linear-gradient(var(--wall), #eef0f1 480px, #cfd3d6 481px, #dde0e2) !important }
+    .intro { position: absolute; left: 64px; top: 64px; width: 500px; display: block; padding: 0 }
+    h1 { font-size: 72px }
+    .intro::after { content: 'kahraman, for Storybook and Vitest'; display: block; margin-top: 28px; font-size: 26px }
+    .stills { position: absolute; right: 60px; bottom: 20px; width: 590px; display: block; padding: 0 }
+    .stills .scene, .picture { background: none; overflow: visible; padding: 0 }
   </style></head>`);
 const page = join(await mkdtemp(join(tmpdir(), 'kahraman-social-')), 'card.html');
 await writeFile(page, html);

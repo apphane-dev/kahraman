@@ -1,23 +1,25 @@
 ---
-// A sign-in page as a piece of stage scenery. Data attributes on .scene change it.
+// The page under test. Data attributes on .scene change it.
 ---
 <div class="set">
   <div class="card">
-    <div class="art"><i></i><i></i><i></i></div>
     <div class="fields">
       <div class="target title" data-target="title"><strong>Sign in</strong><span class="flag">heading “Sign in”</span></div>
-      <div class="label">Email</div>
-      <div class="target input" data-target="email"><span class="typed">ada@example.com</span><span class="flag">textbox “Email”</span></div>
-      <div class="target submit" data-target="button">
-        <span class="word">Continue</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7" /></svg>
-        <span class="flag named">button “Continue”</span><span class="flag nameless">button, no name</span>
+      <div class="hint">Use your work email.</div>
+      <div class="row">
+        <div class="label">Email</div>
+        <div class="target input" data-target="email"><span class="typed">ada@example.com</span><span class="flag">textbox “Email”</span></div>
+        <div class="target submit" data-target="button">
+          <span class="word">Continue</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+          <span class="flag named">button “Continue”</span><span class="flag nameless">button, no name</span>
+        </div>
       </div>
     </div>
     <div class="hello">
       <div class="target" data-target="welcome"><strong>Welcome, Ada</strong><span class="flag">heading “Welcome, Ada”</span></div>
       <span>You’re signed in.</span>
     </div>
-    <div class="stamp">Live</div>
   </div>
+  <div class="published">Live</div>
 </div>

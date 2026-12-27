@@ -36,32 +36,27 @@ export const days = [
   {
     id: 'mon', name: 'Monday', title: 'Write the test', result: 'Pass',
     caption: 'You write one test. The actor plays your user and follows the steps.',
-    still: { look: 1, page: 'welcome', at: 'welcome', mood: 'cheer' },
-    say: 'I’m the user in your tests.',
+    still: { look: 1, page: 'welcome', at: 'welcome' },
   },
   {
     id: 'tue', name: 'Tuesday', title: 'Redesign the page', result: 'Pass',
     caption: 'The page gets a new layout, new colours and new class names. The test stays the same.',
-    still: { look: 2, page: 'form', at: 'button', mood: 'point', typed: true },
-    say: 'Same names. I know my way.',
+    still: { look: 2, page: 'form', at: 'button', typed: true },
   },
   {
     id: 'wed', name: 'Wednesday', title: 'Lose a button’s name', result: 'Fail',
     caption: 'The button becomes an arrow and loses its name. A screen reader now says only “button”.',
-    still: { look: 2, page: 'form', at: 'button', mood: 'lost', typed: true, icon: true, fail: true },
-    say: 'Where is “Continue”?',
+    still: { look: 2, page: 'form', at: 'button', typed: true, icon: true, fail: true },
   },
   {
     id: 'thu', name: 'Thursday', title: 'Name the button', result: 'Pass',
     caption: 'You add aria-label="Continue". It still looks like an arrow. Now it has a name again.',
-    still: { look: 2, page: 'form', at: 'button', mood: 'point', typed: true, icon: true, named: true },
-    say: 'There it is.',
+    still: { look: 2, page: 'form', at: 'button', typed: true, icon: true, named: true },
   },
   {
     id: 'fri', name: 'Friday', title: 'Ship it', result: 'Live',
     caption: 'You ship it. On a Friday.',
-    still: { look: 2, page: 'welcome', mood: 'cheer', live: true },
-    say: 'See you Monday.',
+    still: { look: 2, page: 'welcome', live: true },
   },
 ] as const;
 
