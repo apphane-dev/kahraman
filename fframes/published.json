@@ -1,10 +1,10 @@
 {
-	"inline_video_url": "https://github.com/user-attachments/assets/1af273a1-0e68-4671-be60-81f64f301886",
-	"filename": "kahraman-silent.h264.mp4",
-	"sha256": "d162daa120579eccdeaf29d47cb09afe47f496bff2ba97cb1378d5ace79104f5",
+	"inline_video_url": "https://github.com/user-attachments/assets/71e81c93-ac22-46f9-ba89-3c80bcfa9afc",
+	"filename": "kahraman-one-week.mp4",
+	"sha256": "28448aa2234393be8d42c99ef5c1eb211206b0ade1a59aabe303465897c82217",
 	"width": 1920,
 	"height": 1080,
-	"fps": 30,
+	"fps": 60,
 	"seconds": 32,
-	"audio_tracks": 0
+	"audio_tracks": 1
 }
