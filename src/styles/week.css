@@ -1,0 +1,204 @@
+/* One room for the whole week. Only the light moves. */
+#week { --cobalt: var(--kahraman-cobalt); --fail: #b8281b; background: var(--wall); overflow: hidden }
+[data-day="mon"] { --light: 56deg }
+[data-day="tue"] { --light: 32deg }
+[data-day="wed"] { --light: 4deg }
+[data-day="thu"] { --light: -30deg }
+[data-day="fri"] { --light: -56deg }
+
+.intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; padding-block: 44px 28px }
+h1 { font-size: clamp(40px, 4.5vw, 64px); font-weight: 600; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance }
+.intro p { font-size: 19px; line-height: 1.45; margin-bottom: 18px; max-width: 52ch }
+
+/* Room */
+.scene { position: relative; isolation: isolate }
+.scene p { margin: 0 }
+.playing { display: none }
+.playing, .picture { background: linear-gradient(var(--wall), #eef0f1 calc(100% - 128px), #cfd3d6 calc(100% - 127px), #dde0e2) }
+.boards { display: grid; height: 474px; column-gap: 36px; grid-template: auto 1fr / minmax(0, 1fr) 104px 432px }
+.telling { max-width: 540px }
+.day { font-size: 24px; font-weight: 600; letter-spacing: -.02em }
+.caption { font-size: 19px; line-height: 1.4; min-height: 2.8em; margin-top: 4px !important; color: #44474d; text-wrap: pretty }
+.script, .player, .set { align-self: end; margin-bottom: 88px; position: relative }
+.script::before, .stem::before, .set::before {
+  content: ''; position: absolute; z-index: -1; top: 100%; left: 0; right: 0; height: 74px;
+  background: linear-gradient(#24282e80, transparent); filter: blur(5px);
+  transform-origin: top; transform: skewX(var(--light));
+}
+
+/* Script */
+.script { grid-area: 2 / 1; min-width: 0; background: white; border-radius: 6px }
+.script .filename { font: 13px var(--mono); padding: 11px 18px; color: var(--kahraman-mute); border-bottom: 1px solid #e4e6e8 }
+.script .code { padding: 8px 0; font-size: 14px; line-height: 1.5 }
+.script .code code { white-space: normal; counter-reset: line var(--first) }
+.script .line { display: block; position: relative; padding: 4px 36px 4px 54px; counter-increment: line; white-space: pre-wrap; overflow-wrap: anywhere }
+.script .line::before { content: counter(line); position: absolute; left: 20px; color: #6b6f76 }
+.script .line::after { position: absolute; right: 16px; top: 4px }
+.line[data-state="active"] { background: #eceefe }
+.line[data-state="passed"]::after { content: '✓'; color: #1a7048 }
+.line[data-state="failed"] { background: #fbeae8 }
+.line[data-state="failed"]::after { content: '✕'; color: var(--fail) }
+.report { display: grid; font: 13px/1.5 var(--mono); border-top: 1px solid #e4e6e8; padding: 11px 18px }
+.report p { grid-area: 1 / 1 }
+.error { color: var(--fail); font: 13px/1.5 var(--mono); overflow-wrap: anywhere }
+.error b { font-weight: 400 }
+.report .error, [data-fail="true"] .report .progress { display: none }
+[data-fail="true"] .report .error { display: block }
+
+/* The I. */
+.player { grid-area: 1 / 2 / 3 / 3 }
+.actor { display: flex; align-items: end; justify-content: center; gap: 13px }
+.stem { position: relative; display: block; width: 37px; height: 206px; background: linear-gradient(90deg, #26282d, #0b0b0c 70%) }
+.home, .dot i { display: block; width: 26px; height: 26px; border-radius: 50% }
+.home.shown, .dot i { background: var(--cobalt) }
+
+/* The page under test. Look 1 is an ordinary old form. */
+.set { grid-area: 1 / 3 / 3 / 4; min-width: 0 }
+.card {
+  container-type: inline-size;
+  display: grid; align-content: center; min-height: 282px; padding: 30px 34px;
+  background: white; border: 1px solid #b9bdc2; border-radius: 3px; font-family: Arial, Helvetica, sans-serif;
+}
+.card strong { font-size: 25px; line-height: 1.2 }
+.hint { font-size: 15px; margin-top: 8px; color: #5d6168 }
+.target { position: relative; width: fit-content; border-radius: 3px }
+.label { font-size: 14px; margin: 18px 0 6px }
+.input { width: 100%; height: 40px; border: 1px solid #9ca1a8; padding: 0 12px; display: flex; align-items: center; font-size: 16px }
+.typed { overflow: hidden; white-space: nowrap; width: 0 }
+[data-typed="true"] .typed { width: 8.8em }
+.submit { display: grid; place-items: center; height: 40px; padding: 0 20px; margin-top: 16px; background: #e6e7e9; border: 1px solid #9ca1a8; font-size: 15px }
+.submit svg { display: none; width: 22px }
+.hello, .scene[data-page="welcome"] .fields { display: none }
+[data-page="welcome"] .hello { display: grid; gap: 10px; font-size: 16px }
+
+/* Look 2, the redesign */
+[data-look="2"] .card { background: #17181c; color: #f4f5f6; border-color: #17181c; border-radius: 14px; min-height: 306px; padding: 34px; font-family: var(--kahraman-font-text) }
+[data-look="2"] .card strong { font-size: 40px; font-weight: 600; letter-spacing: -.035em; line-height: 1.05 }
+[data-look="2"] .hint { color: #b4b7bd; font-size: 17px }
+[data-look="2"] .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; margin-top: 12px }
+[data-look="2"] .label { grid-column: 1 / -1; color: #b4b7bd }
+[data-look="2"] .input { background: #26282e; border-color: #4a4d55; border-radius: 8px; height: 48px }
+[data-look="2"] .submit { margin: 0; height: 48px; border: 0; border-radius: 8px; background: #f4f5f6; color: #17181c; font-weight: 600; font-size: 16px }
+[data-icon="true"] .submit { width: 48px; padding: 0 }
+[data-icon="true"] .word { display: none }
+[data-icon="true"] .submit svg { display: block }
+[data-pressed="true"] .submit { opacity: .7 }
+
+/* What the actor finds: role and name */
+.flag { position: absolute; z-index: 2; left: -2px; top: calc(100% + 9px); display: none; white-space: nowrap; color: white; background: var(--cobalt); font: 13px/1 var(--mono); padding: 7px 9px; border-radius: 3px }
+.input .flag { top: auto; bottom: calc(100% + 9px); left: auto; right: -2px }
+[data-look="2"] .submit .flag { left: auto; right: -2px }
+.scene[data-at="title"] .title, .scene[data-at="email"] .input, .scene[data-at="button"] .submit, .scene[data-at="welcome"] .hello .target { outline: 2px solid var(--cobalt); outline-offset: 5px }
+[data-look="2"][data-at] .target { outline-color: #8f9bff !important }
+.scene[data-at="title"] .title .flag, .scene[data-at="email"] .input .flag, .scene[data-at="button"] .submit .named, .scene[data-at="welcome"] .hello .flag { display: block }
+.scene[data-at="button"][data-icon="true"]:not([data-named="true"]) .named { display: none }
+.scene[data-at="button"][data-icon="true"]:not([data-named="true"]) .nameless { display: block; background: var(--fail) }
+.scene[data-fail="true"] .submit { outline-color: #ff8f82 !important }
+.published { display: none; position: absolute; right: 0; bottom: calc(100% + 10px); font-weight: 600; font-size: 17px }
+.published::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #1a7048 }
+[data-live="true"] .published { display: block }
+
+.dot { position: absolute; z-index: 3; left: 0; top: 0; transform: translateX(var(--x, -99px)) }
+.dot i { margin: -13px; transform: translateY(var(--y, 0)) scale(var(--size, 1)) }
+.playing:not([data-at=""]) { --size: .55 }
+.playing[data-look="2"]:not([data-at=""]) .dot i { background: #8f9bff }
+
+/* The week at a glance */
+.calendar { display: none; padding-block: 0 30px }
+#week:has(.calendar) .calendar { background: none }
+.calendar ol { list-style: none; margin: 0; padding: 0; flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px }
+.calendar li button { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-content: start; text-align: left; padding: 13px 0 4px; border-top: 2px solid #b4b9be; color: #4c5056 }
+.when, .result { font-size: 15px }
+.result { white-space: nowrap }
+.result.fail { color: var(--fail) }
+.what { grid-area: 2 / 1 / 3 / 3; font-weight: 600; font-size: 17px; line-height: 1.2 }
+.calendar li button:hover, .calendar [aria-current] { border-color: var(--ink); color: var(--ink) }
+.calendar [aria-current] { border-color: var(--cobalt) }
+.pause { align-self: start; min-height: 44px; margin-top: 8px; width: 74px; text-align: right; text-decoration: underline; text-underline-offset: .2em }
+
+/* The same week as five still pictures, for reduced motion and no JavaScript. */
+.stills { list-style: none; padding: 12px 0 64px; margin-block: 0; display: grid; gap: 24px; grid-template-columns: repeat(6, minmax(0, 1fr)) }
+.stills .scene { grid-column: span 3; display: flex; flex-direction: column; justify-content: space-between; background: white; border-radius: 6px; overflow: hidden }
+.stills .telling { padding: 24px 26px 20px; max-width: none }
+.stills .day { font-size: 22px }
+.stills .caption { min-height: 0 }
+.stills [data-day="wed"] { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr }
+.stills .error { margin-top: 18px }
+.picture { display: grid; grid-template-columns: 90px minmax(0, 432px); justify-content: center; gap: 20px; align-items: end; padding: 44px 26px 0 }
+
+.picture { isolation: isolate }
+.picture .player, .picture .set { grid-area: auto }
+.picture .card { min-height: 306px }
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .playing { display: block }
+  .js .calendar { display: flex; gap: 32px }
+  .js #week { background: linear-gradient(var(--wall) 60%, #dde0e2 60%) }
+  .js .stills { display: none }
+  .script::before, .stem::before, .set::before { transition: transform 1.6s cubic-bezier(.4, 0, .2, 1) }
+  .dot { transition: transform .5s cubic-bezier(.5, 0, .15, 1) }
+  .dot i { transition: transform .5s cubic-bezier(.5, 0, .15, 1), background-color .3s }
+  .card { transition: opacity .3s }
+  [data-turning="true"] .card { opacity: 0 }
+  [data-typed="true"] .typed { transition: width .6s steps(15) }
+}
+
+@media (max-width: 1160px) {
+  .boards { grid-template-columns: minmax(0, 1fr) 80px 370px; column-gap: 22px }
+  .script .code { font-size: 13px }
+  [data-look="2"] .card, .card { padding-inline: 26px }
+}
+@media (max-width: 960px) {
+  .intro { grid-template-columns: 1fr; padding-top: 28px }
+  .boards { height: auto; grid-template: auto 420px auto / 130px minmax(0, 432px); justify-content: center }
+  .telling { grid-area: 1 / 1 / 2 / 3; max-width: none }
+  .player { grid-area: 2 / 1 }
+  .set { grid-area: 2 / 2 }
+  .script { grid-area: 3 / 1 / 4 / 3; margin-bottom: 30px }
+  .script::before { display: none }
+  .playing { background: linear-gradient(var(--wall), #eef0f1 372px, #cfd3d6 373px, #dde0e2 520px) }
+  .report .error, [data-fail="true"] .report .progress { display: block; visibility: hidden }
+  [data-fail="true"] .report .error { visibility: visible }
+  .js .calendar { flex-direction: column; gap: 4px }
+  .calendar ol { width: 100%; gap: 14px }
+  .pause { width: auto; text-align: left }
+  .stills .scene { grid-column: 1 / -1 }
+  .stills [data-day="wed"] { grid-template-columns: 1fr }
+}
+@media (max-width: 700px) {
+  .intro p { font-size: 18px }
+  .caption { font-size: 18px; min-height: 4.2em }
+  .boards { grid-template: auto 390px auto / 48px minmax(0, 1fr); column-gap: 16px }
+  .playing { background: linear-gradient(var(--wall), #eef0f1 380px, #cfd3d6 381px, #dde0e2 520px) }
+  .stem { width: 23px; height: 128px }
+  .actor { gap: 8px }
+  .home, .dot i { width: 16px; height: 16px }
+  .dot i { margin: -8px }
+  .playing:not([data-at=""]) { --size: .85 }
+  .card, [data-look="2"] .card { padding: 22px 20px }
+  .card { min-height: 264px }
+  [data-look="2"] .card strong { font-size: 32px }
+  [data-look="2"] .hint { font-size: 16px }
+  .flag { font-size: 12px }
+  .input { font-size: 14px; padding: 0 10px }
+  .picture .input { font-size: 13px; padding: 0 8px }
+  .picture .submit { padding: 0 10px }
+  .script .line { padding-left: 42px }
+  .script .line::before { left: 14px }
+  .calendar ol { grid-template-columns: 1fr; gap: 0 }
+  .calendar li button { grid-template-columns: 96px 1fr auto; align-items: center; padding: 11px 0; border-width: 1px }
+  .calendar [aria-current] { box-shadow: inset 0 1px var(--cobalt) }
+  .what { grid-area: auto; font-size: 16px }
+  .stills .telling { padding: 20px 18px }
+  .picture { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; padding: 36px 16px 0 }
+}
+@media (max-width: 420px) {
+  .boards { grid-template-rows: auto 424px auto }
+  .playing { background: linear-gradient(var(--wall), #eef0f1 414px, #cfd3d6 415px, #dde0e2 550px) }
+}
+/* A still can have a narrow form even on a wide screen. */
+@container (max-width: 276px) {
+  [data-look="2"] .row { grid-template-columns: minmax(0, 1fr); row-gap: 10px }
+  [data-look="2"] .submit { justify-self: start }
+  [data-look="2"] .submit .flag { left: -2px; right: auto }
+}
