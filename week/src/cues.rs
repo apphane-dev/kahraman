@@ -1,0 +1,16 @@
+pub const SETTLE: f32 = 1.0;
+pub const MONDAY: f32 = 4.0;
+pub const MONDAY_TAPS: [f32; 4] = [5.0, 6.0, 7.0, 8.0];
+pub const TUESDAY: f32 = 10.0;
+pub const TUESDAY_TAPS: [f32; 4] = [12.0, 12.5, 13.0, 13.5];
+pub const WEDNESDAY: f32 = 16.0;
+pub const WEDNESDAY_TAPS: [f32; 2] = [17.0, 17.5];
+pub const MISS: f32 = 18.0;
+pub const DROP: f32 = 18.5;
+pub const IMPACT: f32 = 18.9;
+pub const THURSDAY: f32 = 22.0;
+pub const NAMED: f32 = 22.5;
+pub const THURSDAY_TAPS: [f32; 4] = [23.0, 23.5, 24.0, 24.5];
+pub const FRIDAY: f32 = 26.0;
+pub const OUTRO: f32 = 28.0;
+pub const END: f32 = 32.0;

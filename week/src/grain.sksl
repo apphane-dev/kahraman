@@ -1,0 +1,11 @@
+uniform float seed;
+float hash(float2 p) {
+    float3 q = fract(float3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+half4 main(float2 p) {
+    float n = hash(p + seed) + hash(p.yx + seed * 1.7) - 1.0;
+    float a = abs(n) * 0.013;
+    return half4(half3(n > 0.0 ? a : 0.0), a);
+}
