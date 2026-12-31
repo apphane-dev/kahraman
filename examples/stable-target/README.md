@@ -2,7 +2,8 @@
 
 Run `pnpm exec vp build examples/stable-target` from the repository root.
 Open `.var/stable-target/index.html` in a browser. The file works offline.
-Choose **Сдвиг и возврат** to see a button move for 450 ms and return before the click.
+Choose **Сдвиг и возврат**. The button moves for 450 ms and returns before the demo
+clicks **Новые сообщения**.
 
 ```ts
 const I = createActor()

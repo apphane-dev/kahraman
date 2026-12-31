@@ -16,9 +16,10 @@ function reset() {
 	toast.hidden = true
 }
 
-document.querySelector('#reaction')!.addEventListener('click', async () => {
+const reaction = document.querySelector<HTMLButtonElement>('#reaction')!
+reaction.addEventListener('click', async () => {
 	if (!run.disabled) {
-		void play()
+		void play(reaction)
 		return
 	}
 	stage.dataset.mode = mode.value
@@ -44,7 +45,7 @@ messages.addEventListener('click', () => {
 	click.dataset.ok = 'true'
 })
 
-async function play(event?: Event) {
+async function play(control?: HTMLElement) {
 	run.disabled = mode.disabled = true
 	reset()
 	delete stage.dataset.clicked
@@ -54,10 +55,6 @@ async function play(event?: Event) {
 	click.textContent = 'Ожидание'
 	error.textContent = ''
 	status.textContent = 'До реакции'
-
-	if (event) {
-		await new Promise((resolve) => setTimeout(resolve, 600))
-	}
 
 	const I = createActor()
 	I.init({ canvasElement: stage, userEvent: userEvent.setup() })
@@ -75,8 +72,9 @@ async function play(event?: Event) {
 	}
 	await I.click(button('Новые сообщения'))
 	run.disabled = mode.disabled = false
+	control?.focus()
 }
 
-mode.addEventListener('change', play)
-run.addEventListener('click', play)
+mode.addEventListener('change', () => play(mode))
+run.addEventListener('click', () => play(run))
 void play()
