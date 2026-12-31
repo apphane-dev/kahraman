@@ -5,7 +5,7 @@ Open `.var/stable-target/index.html` in a browser. The file works offline.
 Choose **Сдвиг и возврат** to see a button move for 450 ms and return before the click.
 
 ```ts
-const I = createActor().extend(withStableTarget)
+const I = createActor()
 I.init(context)
 
 await I.seeStableTarget(button('New messages'), async () => {
@@ -23,4 +23,4 @@ The button can grow or move while the point still hits the original DOM node or 
 descendant. An overlay can intercept the point even if the button stays still.
 Changes between samples can go undetected.
 
-Run `pnpm run test:browser test/stable-target.browser.ts` to check the extension.
+Run `pnpm run test:browser test/stable-target.browser.ts` to check the actor.

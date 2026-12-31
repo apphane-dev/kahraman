@@ -23,8 +23,10 @@ describe('formatStepArgument', () => {
 	})
 
 	test('collapses callback arguments to an ellipsis', () => {
-		// scope/within callback is arg index 1; tryTo/retryTo callback is index 0
 		expect(formatStepArgument('within', () => {}, 1)).toBe('…')
+		expect(stepLabel('seeStableTarget', [button('Save'), () => {}])).toBe(
+			'I.seeStableTarget(button "Save", …)',
+		)
 		expect(formatStepArgument('retryTo', () => {}, 0)).toBe('…')
 	})
 

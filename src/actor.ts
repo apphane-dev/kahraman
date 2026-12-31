@@ -61,6 +61,15 @@ const visibleCenter = (el: HTMLElement) => {
 	return right > left && bottom > top ? { x: (left + right) / 2, y: (top + bottom) / 2 } : null
 }
 
+function describeHit(element: Element | null) {
+	if (!element) {
+		return 'no element'
+	}
+	const id = element.id ? `#${element.id}` : ''
+	const label = element.getAttribute('aria-label')
+	return element.localName + id + (label ? ` "${label}"` : '')
+}
+
 // A limited fallback for self-disabled inputs such as VSelect: redirect only
 // when the immediate parent really receives a hit at the target's center.
 // Never turn a covering sibling/overlay into a successful parent click.
@@ -360,6 +369,51 @@ function createBase(
 		return userEvent
 	}
 
+	const seeStableTarget: BaseActor['seeStableTarget'] = async (locator, during) => {
+		const target = await elementFrom(locator)
+		const name = locator.__label ?? describeHit(target)
+		const point = visibleCenter(target)
+		invariant(point, `${name} has no point inside the viewport`)
+
+		const { x, y } = point
+		const doc = target.ownerDocument
+		const view = doc.defaultView!
+		const start = view.performance.now()
+		function miss(phase: string) {
+			const hit = doc.elementFromPoint(x, y)
+			if (!target.contains(hit)) {
+				const ms = Math.round(view.performance.now() - start)
+				return new Error(
+					`${name} missed at (${x}, ${y})\nFirst miss at ${phase} (+${ms} ms) → ${describeHit(hit)}`,
+				)
+			}
+		}
+
+		const initial = miss('start')
+		if (initial) {
+			throw initial
+		}
+
+		let firstMiss: Error | undefined
+		let frame = 0
+		function sample() {
+			firstMiss = miss(`frame ${++frame}`)
+			if (!firstMiss) {
+				pending = view.requestAnimationFrame(sample)
+			}
+		}
+		let pending = view.requestAnimationFrame(sample)
+		try {
+			await during()
+		} finally {
+			view.cancelAnimationFrame(pending)
+		}
+		const failure = firstMiss ?? miss('end')
+		if (failure) {
+			throw failure
+		}
+	}
+
 	const scope = async <T>(locator: DefiniteLocator, callback: () => MaybePromise<T>) => {
 		const element = await elementFrom(
 			locator,
@@ -483,6 +537,7 @@ function createBase(
 			invariant(el instanceof HTMLElement, 'Expected locator to resolve to an HTMLElement')
 			return el
 		},
+		seeStableTarget,
 		dontSee: async (locator: FluentLocator) => {
 			expect(await resolveLocator(locator.maybe())).toBeNull()
 		},
@@ -620,6 +675,8 @@ export interface FillOptions {
 export interface BaseActor {
 	resolveLocator(locator: AnyLocator): Promise<HTMLElement | HTMLElement[] | null>
 	see(locator: AnyLocator): Promise<HTMLElement>
+	/** Check that the original visible center hits the same node or a descendant throughout the callback. */
+	seeStableTarget(locator: DefiniteLocator, during: () => MaybePromise<unknown>): Promise<void>
 	dontSee(locator: FluentLocator): Promise<void>
 	waitExit(locator: FluentLocator): Promise<void>
 	seeInField(locator: DefiniteLocator, value: string | number): Promise<void>

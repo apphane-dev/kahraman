@@ -14,9 +14,8 @@ const actorStepsAppended = Symbol('actorStepsAppended')
 type AugmentedError = Error & { [actorStepsAppended]?: boolean }
 
 const callbackArgument = (name: string, index: number) =>
-	(name === 'scope' || name === 'within') && index === 1
-		? true
-		: (name === 'tryTo' || name === 'retryTo') && index === 0
+	((name === 'scope' || name === 'within' || name === 'seeStableTarget') && index === 1) ||
+	((name === 'tryTo' || name === 'retryTo') && index === 0)
 
 /** Format one actor call argument for a human-readable step label. */
 export const formatStepArgument = (name: string, argument: unknown, index: number): string => {

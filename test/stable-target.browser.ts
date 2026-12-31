@@ -1,5 +1,4 @@
 import { expect, onTestFinished, test, vi } from 'vitest'
-import { withStableTarget } from '../examples/stable-target/actor'
 import { button } from '../src'
 import { mount } from './ui'
 
@@ -17,7 +16,7 @@ function setup() {
 	const I = mount((canvas) => {
 		canvas.append(target, toast)
 		return () => {}
-	}).extend(withStableTarget)
+	})
 	return { I, target, toast }
 }
 
@@ -31,14 +30,52 @@ test('a click follows the button but the first miss survives its return', async 
 			target.style.left = '200px'
 			toast.hidden = false
 			await frame()
-			await I.click(messages)
 			toast.hidden = true
+			await frame()
+			await I.click(messages)
 			target.style.left = '20px'
 		}),
 	).rejects.toThrow(
 		/button "New messages" missed at \(100, 40\)\nFirst miss at frame 1 .*button "Close confirmation"/,
 	)
 	expect(clicked).toHaveBeenCalledOnce()
+})
+
+// Seen in: https://github.com/reatom/reatom/blob/d1a0351c93053013d4bc243bc50933c3086dc3bd/examples/zvezdolov/src/ui/Experiment.tsx#L851-L878
+test('a button can shrink and change its name while the same node receives the hit', async () => {
+	const { I, target } = setup()
+	target.textContent = 'Subtract 2'
+	const action = button('Subtract 2')
+	target.addEventListener('click', () => {
+		target.style.scale = '0.8 1'
+		target.textContent = 'Undo'
+	})
+	await I.seeStableTarget(action, async () => {
+		await I.click(action)
+		await frame()
+		expect(await I.see(button('Undo'))).toBe(target)
+	})
+})
+
+// Seen in: https://dom.spec.whatwg.org/#dom-node-contains
+test('a replacement with the same name and position loses the original target', async () => {
+	const { I, target } = setup()
+	await expect(
+		I.seeStableTarget(messages, () => {
+			target.replaceWith(target.cloneNode(true))
+		}),
+	).rejects.toThrow('First miss at end')
+})
+
+// Seen in: https://www.w3.org/TR/webdriver2/#interactability
+test('an obstructed starting point fails before the action', async () => {
+	const { I, toast } = setup()
+	toast.hidden = false
+	const action = vi.fn()
+	await expect(I.seeStableTarget(messages, action)).rejects.toThrow(
+		/First miss at start .*button "Close confirmation"/,
+	)
+	expect(action).not.toHaveBeenCalled()
 })
 
 // Seen in: https://drafts.csswg.org/cssom-view/#dom-document-elementfrompoint

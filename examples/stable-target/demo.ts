@@ -1,7 +1,5 @@
 import { userEvent } from 'storybook/test'
-import { createActor } from '../../src/actor'
-import { button, text } from '../../src/loc'
-import { withStableTarget } from './actor'
+import { button, createActor, text } from '../../src'
 
 const mode = document.querySelector<HTMLSelectElement>('#mode')!
 const run = document.querySelector<HTMLButtonElement>('#run')!
@@ -61,7 +59,7 @@ async function play(event?: Event) {
 		await new Promise((resolve) => setTimeout(resolve, 600))
 	}
 
-	const I = createActor().extend(withStableTarget)
+	const I = createActor()
 	I.init({ canvasElement: stage, userEvent: userEvent.setup() })
 	try {
 		await I.seeStableTarget(button('Новые сообщения'), async () => {
