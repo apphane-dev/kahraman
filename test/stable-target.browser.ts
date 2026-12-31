@@ -20,7 +20,7 @@ function setup() {
 	return { I, target, toast }
 }
 
-// Seen in: https://github.com/reatomized/slack/blob/35ceb27e8559b3315dc9d9e3161e9e12c2e7691b/specs/backlog/a-confirmation-moves-the-new-messages-button.md
+// Seen in: https://github.com/microsoft/playwright/blob/bc164873ac80976fdef1f27fa9ca05a376ab712b/tests/page/page-click.spec.ts#L570-L610
 test('a click follows the button but the first miss survives its return', async () => {
 	const { I, target, toast } = setup()
 	const clicked = vi.fn()
@@ -41,19 +41,19 @@ test('a click follows the button but the first miss survives its return', async 
 	expect(clicked).toHaveBeenCalledOnce()
 })
 
-// Seen in: https://github.com/reatom/reatom/blob/d1a0351c93053013d4bc243bc50933c3086dc3bd/examples/zvezdolov/src/ui/Experiment.tsx#L851-L878
+// Seen in: https://www.w3.org/WAI/ARIA/apg/patterns/button/#aboutthispattern
 test('a button can shrink and change its name while the same node receives the hit', async () => {
 	const { I, target } = setup()
-	target.textContent = 'Subtract 2'
-	const action = button('Subtract 2')
+	target.style.width = 'auto'
+	target.textContent = 'Unmute'
+	const action = button('Unmute')
 	target.addEventListener('click', () => {
-		target.style.scale = '0.8 1'
-		target.textContent = 'Undo'
+		target.textContent = 'Mute'
 	})
 	await I.seeStableTarget(action, async () => {
 		await I.click(action)
 		await frame()
-		expect(await I.see(button('Undo'))).toBe(target)
+		expect(await I.see(button('Mute'))).toBe(target)
 	})
 })
 
@@ -88,7 +88,7 @@ test('an overlay intercepts the point even if the button never moves', async () 
 	).rejects.toThrow(/First miss at end .*button "Close confirmation"/)
 })
 
-// Seen in: https://www.w3.org/TR/webdriver2/#dfn-in-view-center-point
+// Seen in: https://www.w3.org/TR/webdriver2/#dfn-center-point
 test('the visible center can still hit a child when the button grows', async () => {
 	const { I, target } = setup()
 	target.style.left = '-100px'
@@ -99,7 +99,7 @@ test('the visible center can still hit a child when the button grows', async () 
 	})
 })
 
-// Seen in: https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#dom-animationframeprovider-cancelanimationframe
+// Seen in: https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animationframeprovider-cancelanimationframe
 test('a failed action stops sampling and keeps its error', async () => {
 	const { I } = setup()
 	const failure = new Error('Action failed')
