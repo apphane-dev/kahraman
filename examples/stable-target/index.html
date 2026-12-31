@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Kahraman · Точка касания</title>
+		<style>
+			:root {
+				color-scheme: light dark;
+				font: 15px/1.45 var(--font-sans, system-ui, sans-serif);
+				--ink: var(--foreground, light-dark(#111, #ecebe6));
+				--line: var(--border, light-dark(#d6d0c3, #494952));
+				--paper: var(--card, light-dark(#fcfbf7, #212127));
+				--hint: color-mix(in srgb, var(--ink) 76%, transparent);
+				--pass: var(--success, light-dark(#08724c, #68d6a5));
+				--fail: var(--destructive, light-dark(#be3022, #ff968b));
+				--corner: var(--radius, 12px);
+			}
+			* {
+				box-sizing: border-box;
+			}
+			main {
+				max-width: 720px;
+				margin: auto;
+				color: var(--ink);
+			}
+			button,
+			select {
+				font: inherit;
+				color: inherit;
+				cursor: pointer;
+				border: 1px solid var(--line);
+				background: var(--paper);
+				border-radius: 8px;
+				padding: 8px 12px;
+			}
+			:disabled {
+				cursor: progress;
+				opacity: 0.7;
+			}
+			header,
+			footer,
+			.line,
+			.legend,
+			.bubble {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				flex-wrap: wrap;
+			}
+			header {
+				margin-bottom: 12px;
+			}
+			select {
+				flex: 1;
+				min-width: 160px;
+			}
+			#run {
+				background: var(--ink);
+				color: var(--paper);
+				font-weight: 600;
+			}
+			section {
+				background: var(--paper);
+				padding: 16px;
+				border-radius: var(--corner);
+				border: 1px solid var(--line);
+			}
+			.bubble {
+				font-size: 14px;
+			}
+			.bubble b {
+				border-radius: 50%;
+				width: 30px;
+				text-align: center;
+				line-height: 30px;
+				color: #2438f5;
+				background: #dde1fd;
+			}
+			#reaction {
+				padding: 4px 8px;
+				margin-left: auto;
+				font-size: 13px;
+			}
+			#stage {
+				height: 126px;
+				position: relative;
+				--origin: calc(50% - 31px);
+			}
+			#messages,
+			#toast,
+			#point {
+				position: absolute;
+				top: 84px;
+				left: var(--origin);
+				transform: translate(-50%, -50%);
+			}
+			#messages {
+				background: #2438f5;
+				color: white;
+				font: 600 13px system-ui;
+				width: 150px;
+				height: 42px;
+				border-radius: 24px;
+				padding: 0;
+				border: none;
+			}
+			#toast {
+				top: 32px;
+				background: #ffdd95;
+				color: #482900;
+				font: 600 13px system-ui;
+				border: none;
+				width: 96px;
+				padding: 0;
+				height: 38px;
+			}
+			:is([data-mode='move'], [data-mode='brief']) #messages {
+				left: calc(var(--origin) + 90px);
+			}
+			:is([data-mode='move'], [data-mode='brief']) #toast {
+				top: 84px;
+				left: calc(var(--origin) - 36px);
+			}
+			[data-mode='cover'] #toast {
+				top: 84px;
+			}
+			[data-mode='grow'] #messages {
+				width: 206px;
+				left: calc(var(--origin) + 28px);
+			}
+			#point,
+			.dot {
+				border-radius: 50%;
+				pointer-events: none;
+				box-shadow: 0 0 0 2px white;
+				border: 3px solid #e63824;
+			}
+			#point {
+				width: 32px;
+				height: 32px;
+			}
+			.dot {
+				display: inline-block;
+				width: 12px;
+				height: 12px;
+			}
+			#stage[data-clicked] #messages {
+				outline: 2px solid var(--pass);
+				outline-offset: 3px;
+			}
+			footer {
+				color: var(--hint);
+				font-size: 13px;
+				justify-content: space-between;
+			}
+			#error {
+				min-height: 3.1em;
+			}
+			@media (max-width: 580px) {
+				#error {
+					min-height: 6.2em;
+				}
+			}
+			.line {
+				padding: 10px 0;
+				border-bottom: 1px solid var(--line);
+				justify-content: space-between;
+			}
+			[data-ok='true'] {
+				color: var(--pass);
+			}
+			[data-ok='false'],
+			#error {
+				color: var(--fail);
+			}
+			pre,
+			code {
+				font: 13px/1.55 var(--font-mono, monospace);
+			}
+			pre {
+				margin: 10px 0;
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+			}
+			#call {
+				padding: 12px;
+				background: var(--code-background, var(--paper));
+				border-radius: var(--corner);
+			}
+			p {
+				font-size: 14px;
+				margin: 8px 0;
+				color: var(--hint);
+			}
+			@media (max-width: 340px) {
+				section {
+					padding-inline: 5px;
+				}
+				#stage {
+					--origin: calc(50% - 34px);
+				}
+				#messages {
+					width: 132px;
+					font-size: 12px;
+				}
+				#toast {
+					width: 82px;
+					font-size: 12px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<header>
+				<select id="mode" aria-label="Сценарий">
+					<option value="move">Сдвиг на 90 пикселей</option>
+					<option value="still">Кнопка на месте</option>
+					<option value="grow">Кнопка шире</option>
+					<option value="brief">Сдвиг и возврат</option>
+					<option value="cover">Перекрытие</option>
+				</select>
+				<button id="run">Повторить</button>
+			</header>
+			<section aria-label="Тестовый чат">
+				<div class="bubble">
+					<b>М</b> Макет готов <button id="reaction">Добавить реакцию</button>
+				</div>
+				<div id="stage">
+					<button id="messages"><span>Новые сообщения</span></button>
+					<button id="toast" aria-label="Закрыть уведомление" hidden>Реакция ✓ ×</button>
+					<span id="point" aria-hidden="true"></span>
+				</div>
+				<footer>
+					<span class="legend"><i class="dot"></i> Исходная точка</span>
+					<span id="status">До реакции</span>
+				</footer>
+			</section>
+			<div aria-live="polite">
+				<div class="line"><code>I.click</code><strong id="click"></strong></div>
+				<div class="line"><code>I.seeStableTarget</code><strong id="result"></strong></div>
+				<pre id="error"></pre>
+			</div>
+			<pre id="call">
+await I.seeStableTarget(button('Новые сообщения'), async () => {
+  await I.click(button('Добавить реакцию'))
+  await I.see(text('Готово').wait())
+})</pre>
+			<p>
+				Кольцо отмечает центр кнопки до реакции. До надписи «Готово» проверка на каждом кадре
+				определяет, куда попадёт касание. Затем I.click находит кнопку «Новые сообщения» по имени и
+				нажимает её.
+			</p>
+		</main>
+		<script type="module" src="./demo.ts"></script>
+	</body>
+</html>

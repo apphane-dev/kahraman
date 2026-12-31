@@ -155,6 +155,11 @@ actor operations before reaching for raw `userEvent` or DOM assertions:
 - extraction: `grabTextFrom` and `grabTextFromAll`;
 - controlled resilience: `tryTo`, `retryTo`, and `hopeThat`.
 
+Use `I.seeStableTarget(locator, async () => { … })` when a tap at the original
+visible center must keep hitting the same element or a descendant. Put the
+action and the wait for the visible end of the transition inside the callback.
+Use a separate geometry check when the exact bounds matter.
+
 Use `tryTo` only for genuinely optional behavior, not to turn a required outcome
 into a silent branch. Use `hopeThat` when several independent assertions should
 be reported together, and finish with `I.hopeThat.noErrors()` so collected

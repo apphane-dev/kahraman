@@ -341,6 +341,32 @@ counterparts. `dontSeeAttribute(locator, name)` checks that the attribute is
 absent. `I.grabValueFrom(locator)` returns an input's value, and
 `I.say(message)` logs a line to the console.
 
+### Check a tap during a transition
+
+`I.click` looks up the button when it clicks. It can reach a button that moved
+while a notification appeared. Use `I.seeStableTarget` to check where a tap
+at the original point would land.
+
+```ts
+await I.seeStableTarget(button('New messages'), async () => {
+	await I.click(button('Add reaction'))
+	await I.see(text('Reaction added').wait())
+	await I.waitExit(text('Reaction added'))
+})
+```
+
+In a browser, the actor finds the target once and takes the center of the part
+inside the viewport. The point must hit the original element or a descendant
+before the callback starts, on each animation frame and when the callback
+finishes. Keep the wait for the end of the transition inside the callback.
+
+The button can change size or label. An overlay or a replacement node can
+intercept the tap even when the button's bounds stay the same. The actor
+reports the first miss with the coordinates, frame or phase, elapsed time
+and hit element, even if the button returns. Changes between samples can go
+undetected. If the callback throws, the actor stops sampling and rethrows
+that error.
+
 ### Pacing clicks for manual runs
 
 To make clicks easier to follow when you play a story by hand, set a delay
