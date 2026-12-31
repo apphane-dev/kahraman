@@ -8,9 +8,9 @@ Choose **Сдвиг и возврат** to see a button move for 450 ms and retu
 const I = createActor()
 I.init(context)
 
-await I.seeStableTarget(button('New messages'), async () => {
-	await I.click(button('Add reaction'))
-	await I.see(text('Done').wait())
+await I.seeStableTarget(button('Новые сообщения'), async () => {
+	await I.click(button('Добавить реакцию'))
+	await I.see(text('Готово').wait())
 })
 ```
 
